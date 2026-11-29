@@ -34,6 +34,10 @@
     <Folder Include="refs\concepts\" />
   </ItemGroup>
   <ItemGroup>
+    <!-- card data is read at runtime like the maps, so it has to sit next to the exe -->
+    <Content Include="Data/Cards/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <Content Include=".github\workflows\init-template.yml" />
   </ItemGroup>
 </Project>

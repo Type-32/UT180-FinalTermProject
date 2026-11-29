@@ -1,0 +1,95 @@
+{
+  "cards": {
+    "Step": {
+      "name": "Step",
+      "type": "move",
+      "cost": 0,
+      "art": "Sprites/Cards/CardGraphics/step",
+      "aim": "direction",
+      "description": "Move {blue|1 tile}.",
+      "effects": [
+        { "type": "MoveEffect", "properties": { "steps": 1 } }
+      ]
+    },
+    "Dash": {
+      "name": "Dash",
+      "type": "move",
+      "cost": 1,
+      "art": "Sprites/Cards/CardGraphics/dash",
+      "aim": "direction",
+      "description": "Move up to {blue|3 tiles} in a straight line.",
+      "effects": [
+        { "type": "MoveEffect", "properties": { "steps": 3 } }
+      ]
+    },
+    "Strike": {
+      "name": "Strike",
+      "type": "attack",
+      "cost": 1,
+      "art": "Sprites/Cards/CardGraphics/strike",
+      "aim": "direction",
+      "description": "Deal {red|10 damage} to the tile in front.",
+      "effects": [
+        { "type": "DamageEffect", "properties": { "amount": 10 } }
+      ]
+    },
+    "Cleave": {
+      "name": "Cleave",
+      "type": "attack",
+      "cost": 2,
+      "art": "Sprites/Cards/CardGraphics/cleave",
+      "aim": "direction",
+      "description": "Deal {red|16 damage} to the tile in front.",
+      "effects": [
+        { "type": "DamageEffect", "properties": { "amount": 16 } }
+      ]
+    },
+    "Bolt": {
+      "name": "Bolt",
+      "type": "attack",
+      "cost": 2,
+      "aim": "direction",
+      "description": "Deal {red|12 damage} to the first enemy in a line, up to {blue|4 tiles} away.",
+      "effects": [
+        { "type": "DamageEffect", "properties": { "amount": 12, "area": "line", "range": 4 } }
+      ]
+    },
+    "Guard": {
+      "name": "Guard",
+      "type": "skill",
+      "cost": 1,
+      "art": "Sprites/Cards/CardGraphics/guard",
+      "aim": "none",
+      "description": "Gain {sapphire|8 block} until your next turn.",
+      "effects": [
+        { "type": "BlockEffect", "properties": { "amount": 8 } }
+      ]
+    },
+    "Coffee": {
+      "name": "Coffee!",
+      "type": "skill",
+      "cost": 1,
+      "art": "Sprites/Cards/CardGraphics/hp_regen_coffee_graphic",
+      "aim": "none",
+      "description": "Regenerate {green|10 HP} on use.",
+      "effects": [
+        { "type": "HealEffect", "properties": { "amount": 10 } }
+      ]
+    },
+    "RecklessLunge": {
+      "name": "Reckless Lunge",
+      "type": "attack",
+      "cost": 0,
+      "aim": "direction",
+      "description": "Move {blue|2 tiles}, then deal {red|6 damage} in front.\nLose {red|4 HP}.",
+      "effects": [
+        { "type": "MoveEffect", "properties": { "steps": 2 } },
+        { "type": "DamageEffect", "properties": { "amount": 6 } },
+        { "type": "LoseHpEffect", "properties": { "amount": 4 } }
+      ]
+    }
+  },
+  "decks": {
+    "starter": { "Step": 5, "Strike": 3, "Dash": 1, "Guard": 1, "Cleave": 1, "Coffee": 1 }
+  }
+}
