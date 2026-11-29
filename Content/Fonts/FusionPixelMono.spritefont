@@ -5,7 +5,7 @@
     <FontName>Monospaced/fusion-pixel-12px-monospaced-latin.ttf</FontName>
     <Size>9</Size>
     <Spacing>0</Spacing>
-    <UseKerning>false</UseKerning>
+    <UseKerning>true</UseKerning>
     <Style>Regular</Style>
     <DefaultCharacter>?</DefaultCharacter>
     <CharacterRegions>
