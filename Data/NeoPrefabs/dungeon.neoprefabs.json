@@ -1,0 +1,43 @@
+{
+  "prefabs": {
+    "Floor": {
+      "folder": "Tiles/Floor",
+      "specs": [
+        { "type": "SpriteSpec", "properties": { "texture": "Sprites/whitecell", "depth": 0.2, "color": { "r": 48, "g": 52, "b": 70 } } }
+      ]
+    },
+    "FloorAlt": {
+      "folder": "Tiles/Floor",
+      "specs": [
+        { "type": "SpriteSpec", "properties": { "texture": "Sprites/whitecell", "depth": 0.2, "color": { "r": 41, "g": 44, "b": 60 } } }
+      ]
+    },
+    "WallTop": {
+      "folder": "Tiles/Walls",
+      "tags": [ "solid" ],
+      "specs": [
+        { "type": "SpriteSpec", "properties": { "texture": "Sprites/whitecell", "depth": 0.12, "color": { "r": 98, "g": 104, "b": 128 } } }
+      ]
+    },
+    "WallFace": {
+      "folder": "Tiles/Walls",
+      "tags": [ "solid" ],
+      "specs": [
+        { "type": "SpriteSpec", "properties": { "texture": "Sprites/whitecell", "depth": 0.12, "color": { "r": 65, "g": 69, "b": 89 } } }
+      ]
+    },
+    "Spawn": {
+      "folder": "Markers",
+      "tags": [ "spawn" ]
+    },
+    "Exit": {
+      "folder": "Markers",
+      "tags": [ "exit" ],
+      "specs": [
+        { "type": "SpriteSpec", "properties": { "texture": "Sprites/whitecell", "depth": 0.16, "color": { "r": 166, "g": 209, "b": 137, "a": 200 } } },
+        { "type": "CellEventSpec", "properties": { "onEnter": [ { "type": "NextFloorAction", "properties": {} } ] } }
+      ]
+    }
+  },
+  "colliders": {}
+}
