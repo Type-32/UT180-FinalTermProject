@@ -6,6 +6,7 @@
   "x-neo-specs": [
     "BoxColliderSpec",
     "CameraSpec",
+    "CellEventSpec",
     "SpriteColliderSpec",
     "SpriteSpec",
     "TextSpec",
@@ -14,6 +15,7 @@
   "x-neo-actions": [
     "DestroyAction",
     "LoadWorldAction",
+    "NextFloorAction",
     "SetEnabledAction",
     "SwitchWorldAction",
     "UnloadWorldAction"
@@ -105,6 +107,120 @@
         }
       },
       "additionalProperties": false
+    },
+    "spec:CellEventSpec": {
+      "type": "object",
+      "properties": {
+        "onEnter": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/entry:action"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "entry:action": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "DestroyAction"
+            },
+            "properties": {
+              "$ref": "#/$defs/action:DestroyAction"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "LoadWorldAction"
+            },
+            "properties": {
+              "$ref": "#/$defs/action:LoadWorldAction"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "NextFloorAction"
+            },
+            "properties": {
+              "$ref": "#/$defs/action:NextFloorAction"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "SetEnabledAction"
+            },
+            "properties": {
+              "$ref": "#/$defs/action:SetEnabledAction"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "SwitchWorldAction"
+            },
+            "properties": {
+              "$ref": "#/$defs/action:SwitchWorldAction"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "UnloadWorldAction"
+            },
+            "properties": {
+              "$ref": "#/$defs/action:UnloadWorldAction"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        }
+      ]
     },
     "spec:SpriteColliderSpec": {
       "type": "object",
@@ -361,80 +477,6 @@
         "size"
       ]
     },
-    "entry:action": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "DestroyAction"
-            },
-            "properties": {
-              "$ref": "#/$defs/action:DestroyAction"
-            }
-          },
-          "required": [
-            "type"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "LoadWorldAction"
-            },
-            "properties": {
-              "$ref": "#/$defs/action:LoadWorldAction"
-            }
-          },
-          "required": [
-            "type"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "SetEnabledAction"
-            },
-            "properties": {
-              "$ref": "#/$defs/action:SetEnabledAction"
-            }
-          },
-          "required": [
-            "type"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "SwitchWorldAction"
-            },
-            "properties": {
-              "$ref": "#/$defs/action:SwitchWorldAction"
-            }
-          },
-          "required": [
-            "type"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "UnloadWorldAction"
-            },
-            "properties": {
-              "$ref": "#/$defs/action:UnloadWorldAction"
-            }
-          },
-          "required": [
-            "type"
-          ]
-        }
-      ]
-    },
     "action:DestroyAction": {
       "type": "object",
       "properties": {
@@ -467,6 +509,22 @@
       "required": [
         "world"
       ]
+    },
+    "action:NextFloorAction": {
+      "type": "object",
+      "properties": {
+        "floor": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
     },
     "action:SetEnabledAction": {
       "type": "object",
@@ -855,6 +913,20 @@
                 },
                 "properties": {
                   "$ref": "#/$defs/spec:CameraSpec"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "CellEventSpec"
+                },
+                "properties": {
+                  "$ref": "#/$defs/spec:CellEventSpec"
                 }
               },
               "required": [

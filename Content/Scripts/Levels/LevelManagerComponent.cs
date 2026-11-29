@@ -1,17 +1,21 @@
+using System;
+using System.Collections.Generic;
 using FinalTermProject.Content.Scripts.Common;
+using FinalTermProject.Content.Scripts.Grid;
 using FinalTermProject.Content.Scripts.Player;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using NeoGameLib.NeoGO;
-using NeoGameLib.NeoRendering;
+using NeoGameLib.NeoMapping.DurableMap;
 
 namespace FinalTermProject.Content.Scripts.Levels;
 
 // builds the world of one floor
 public class LevelManagerComponent : NeoComponent
 {
+    public const string SpawnTag = "spawn";
+
     private readonly string _floor;
 
+    public GridComponent Grid { get; private set; }
     public PlayerComponent Player { get; private set; }
     public CameraFollowComponent Camera { get; private set; }
 
@@ -22,30 +26,21 @@ public class LevelManagerComponent : NeoComponent
 
     public override void OnStart()
     {
-        BuildPlaceholderFloor();
+        NeoMap map = NeoMap.Load(_floor);
+        List<NeoObject> created = map.Build(ParentWorld);
 
-        // instantiation order = tick order: the camera follows after the player has moved, so it never lags a frame behind
+        Grid = ParentObject.AddComponent<GridComponent>();
+        Grid.Build(map, created);
+
+        NeoObject spawn = created.Find(o => o.Tags.Contains(SpawnTag))
+            ?? throw new InvalidOperationException($"map '{_floor}' has no cell tagged '{SpawnTag}'");
+
+        // the camera follows AFTER the player has moved
         Player = ParentWorld
-            .Instantiate("Player", new Transform())
+            .Instantiate("Player", new Transform(spawn.Transform.Position))
             .AddComponent<PlayerComponent>();
         Camera = ParentWorld
-            .Instantiate("Camera", new Transform())
+            .Instantiate("Camera", new Transform(spawn.Transform.Position))
             .AddComponent(new CameraFollowComponent() { Target = Player.ParentTransform });
-    }
-
-    private void BuildPlaceholderFloor()
-    {
-        Texture2D cell = Assets.Load<Texture2D>("Sprites/whitecell");
-
-        for (int row = -4; row <= 4; row++)
-        {
-            for (int col = -7; col <= 7; col++)
-            {
-                NeoObject tile = ParentWorld.Instantiate($"Tile-{row}-{col}", new Transform(new Vector2(col, row) * PlayerComponent.CellSize));
-                NeoSpriteRenderer renderer = tile.AddComponent(new NeoSpriteRenderer(RenderBus, cell));
-                renderer.Color = (row + col) % 2 == 0 ? Palette.Base : Palette.Mantle;
-                renderer.Depth = Depths.Floor;
-            }
-        }
     }
 }

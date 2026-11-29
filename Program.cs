@@ -1,11 +1,5 @@
-﻿using System;
-
-// dev shortcut: `dotnet run -- --floor 3` skips the start screen and drops straight into that floor
-for (int i = 0; i < args.Length - 1; i++)
-{
-    if (args[i] == "--floor" && int.TryParse(args[i + 1], out int floor))
-        FinalTermProject.FinalProject.DevStartFloor = floor;
-}
+﻿// note to self: dev only flags (see Content/Scripts/Common/DevScript.cs), e.g. `dotnet run -- --floor 3 --windowed`
+FinalTermProject.Content.Scripts.Common.DevScript.Parse(args);
 
 using var game = new FinalTermProject.FinalProject();
 game.Run();

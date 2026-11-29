@@ -12,16 +12,12 @@ namespace FinalTermProject;
 
 public class FinalProject : NeoGame<FinalProject>
 {
-    // every floor is its own world, in the order the player goes through them
-    public static readonly string[] Floors = { "floor1" };
-
-    // set from the command line (see Program.cs). null = normal start
-    public static int? DevStartFloor { get; set; }
-
-    // true while a full-screen menu is up, gameplay components check this before reading input
+    public static readonly string[] Floors = { "floor1", "floor2", "floor3", "floor4", "floor5" };
     public bool Paused => StartScreen.Active || EndScreen.Active;
 
-    // heads up: NeoGame runs OnLoadContent BEFORE OnInitialize, so nothing in OnLoadContent may touch the managers made here
+    private bool _devFloorEntered;
+    
+    // note from self: NeoGame runs OnLoadContent BEFORE OnInitialize!!!!!!
     protected override void OnInitialize()
     {
         Window.Title = "Catppuccino Dungeons";
@@ -31,10 +27,10 @@ public class FinalProject : NeoGame<FinalProject>
         SetViewportAspect(16, 9);
         LetterboxColor = Color.Black;
         ClearColor = Palette.Crust;
-        WorldSamplerState = SamplerState.PointClamp; // crisp pixel art under camera zoom
+        WorldSamplerState = SamplerState.PointClamp; // crisp pixel art under camera zoom, this setting is similar to that of unity sprite filtering
 
-        SetWindowSize(960, 540); // the size F11 falls back to. 1x of the reference view
-        SetWindowMode(NeoWindowMode.BorderlessFullscreen);
+        SetWindowSize(960, 540);
+        if (!DevScript.Windowed) SetWindowMode(NeoWindowMode.BorderlessFullscreen);
     }
 
     protected override void OnLoadContent(ContentManager CM)
@@ -53,14 +49,14 @@ public class FinalProject : NeoGame<FinalProject>
         StartScreen.Show();
     }
 
-    // a fresh run from floor 1. used by Play and Restart
+    // start fresh from floor 1
     public void StartRun()
     {
         RunGameMan.Singleton.ResetRun();
         EnterFloor(1);
     }
 
-    // floors count from 1. unloading destroys the old floor, loading rebuilds the new one from its builder
+    // floors count from 1
     public void EnterFloor(int floor)
     {
         StartScreen.Hide();
@@ -69,6 +65,14 @@ public class FinalProject : NeoGame<FinalProject>
         WorldManager.UnloadAll();
         RunGameMan.Singleton.SetFloor(floor);
         WorldManager.Load(Floors[floor - 1]);
+    }
+
+    // the exit tile
+    public void AdvanceFloor()
+    {
+        int next = RunGameMan.Singleton.Floor + 1;
+        if (next > Floors.Length) EndRun(true);
+        else EnterFloor(next);
     }
 
     public void EndRun(bool won)
@@ -86,25 +90,30 @@ public class FinalProject : NeoGame<FinalProject>
 
     protected override void OnUpdate(GameTime gameTime)
     {
-        // here and not in OnLoadContent because the run needs RunGameMan, which doesn't exist until OnInitialize
-        if (DevStartFloor is int devFloor)
+        // enter floor logic not in OnLoadContent because the run needs RunGameMan which is rollwood until OnInitialize is called, sadly
+        if (DevScript.Floor is { } devFloor && !_devFloorEntered)
         {
-            DevStartFloor = null;
+            _devFloorEntered = true;
             RunGameMan.Singleton.ResetRun();
             EnterFloor(System.Math.Clamp(devFloor, 1, Floors.Length));
         }
+        DevScript.Update(this);
 
         if (Controls.Pressed(Controls.Fullscreen))
             SetWindowMode(WindowMode == NeoWindowMode.Windowed ? NeoWindowMode.BorderlessFullscreen : NeoWindowMode.Windowed);
 
         if (!Paused)
         {
-            // temporary, removed in phase 8
             if (Controls.Pressed(Controls.DebugWin)) EndRun(true);
             else if (Controls.Pressed(Controls.DebugLose)) EndRun(false);
         }
 
         StartScreen.Update();
         EndScreen.Update();
+    }
+
+    protected override void OnDrawUI(SpriteBatch spriteBatch, GameTime gameTime)
+    {
+        DevScript.Draw(this);
     }
 }

@@ -48,7 +48,7 @@ Anything marked **ASSUMED** is a default I picked for an open design question. C
 | Topic | Decision |
 |---|---|
 | Window | Designed at 1920x1080 (the concept mockups' size). `SetViewportAspect(16, 9)`, `WorldSamplerState = SamplerState.PointClamp`, `ClearColor` = Frappé crust `#232634` |
-| Window | Starts borderless fullscreen; F11 toggles a 960x540 window. `dotnet run -- --floor N` skips the menu (dev shortcut) |
+| Window | Starts borderless fullscreen; F11 toggles a 960x540 window. Dev flags (`DevScript`): `--floor N`, `--moves UDLR...` (steps fed to the player in-game), `--shot out.png` (save the frame and quit), `--windowed`. **Never test by injecting OS key presses**: they go to whatever window has focus |
 | Tiles | 48x48 px cells, so the 36x47 kitty fits one cell. The view is designed as 960x540 (20x11 tiles). Camera zoom = viewport height / 540 rounded down, between 1 and 4, so pixels stay square. UI canvases use the same 960x540 reference with `PixelPerfect` |
 | Sprite depth | Higher depth draws further back, and **depth x camera zoom must stay at or under 1** (NeoCamera 0.4.5 scales z by the zoom, so deeper sprites get clipped and vanish). All depths come from `Depths` (0 to 0.20), and `SpriteSpec.depth` in map files must stay in that range |
 | Fonts | `.spritefont` `Size` 9 (9pt = 12px) with `UseKerning` true; with kerning off MonoGame drops the font's letter spacing |
@@ -189,13 +189,13 @@ Every phase ends the same way: `dotnet build` is clean, the game runs, the phase
 
 Check: start to gameplay to game over to restart works in a loop with no leftover canvases, and the kitty renders crisp at zoom 2.
 
-### Phase 2: Grid and floors (Grid movement 15, Levels 10; total 35)
+### Phase 2: Grid and floors (Grid movement 15, Levels 10; total 35) — built 2026-11-28; walls, pillars, floor 1→2 exit and floor 5→win checked with `DevScript`
 
 1. `Data/NeoPrefabs/dungeon.neoprefabs.json`:
    - `Floor` and `FullWall` (tag `solid`) as tinted `whitecell` until tile art exists. **No collider groups:** the grid reads the `solid` tag.
    - `Exit`: sprite + `CellEventSpec` whose `onEnter` is `[ NextFloorAction ]`.
 2. `CellEventSpec(List<INeoAction> OnEnter)` adds a `CellEventComponent` holding the actions. `NextFloorAction(string Floor = null)`: null = the next floor in the game's list; after floor 5 it shows the win screen.
-3. Five `floorN.neomap.json` files: 48x48 cells, origin (24, 24), layers `ground`, `walls`, `decor`, plus `objects` for the spawn marker (tag `spawn`), exit, and later enemies and items.
+3. Five `floorN.neomap.json` files: 48x48 cells, origin (24, 24). Layer `ground` holds `Floor`/`FloorAlt` (checker) and `WallTop`/`WallFace` (a wall with floor below it shows its darker face). Layer `things` holds the `Spawn` and `Exit` markers; enemies and items go there later.
 4. All five floors registered as worlds in `OnLoadContent`, each with its own `LevelManagerComponent(floor)`.
 5. `LevelManagerComponent.OnStart`: `NeoMap.Load(floor).Build(ParentWorld)`, adds a `GridComponent`, then spawns the player on the object tagged `spawn`, then the camera, then (later) the turn manager, HUD and hand, in that order so nothing lags a frame.
 6. `GridComponent`: built from the map's objects (tag `solid` = blocked cell, `CellEventComponent` = cell event). `WorldToCell`, `CellToWorld`, one occupant per cell, `CanEnter`, `Move(body, cell)` (runs the cell's events when the player arrives), `GetOccupant`, line of sight along a row or column.
