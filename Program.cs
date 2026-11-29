@@ -1,2 +1,2 @@
-﻿using var game = new NeoGameLibProjectNamespace.Game1();
+﻿using var game = new FinalTermProject.FinalProject();
 game.Run();

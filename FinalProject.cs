@@ -4,9 +4,9 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using NeoGameLib;
 
-namespace NeoGameLibProjectNamespace;
+namespace FinalTermProject;
 
-public class Game1 : NeoGame
+public class FinalProject : NeoGame
 {
     protected override void OnInitialize()
     {
