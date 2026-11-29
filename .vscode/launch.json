@@ -5,10 +5,10 @@
     "version": "0.2.0",
     "configurations": [
       {
-        "name": "C#: MonoGame_NeoGameLib_Template Debug",
+        "name": "C#: FinalTermProject Debug",
         "type": "dotnet",
         "request": "launch",
-        "projectPath": "${workspaceFolder}/MonoGame_NeoGameLib_Template.csproj"
+        "projectPath": "${workspaceFolder}/UT180-FinalTermProject.csproj"
       }
     ],
   }

@@ -482,3 +482,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Fusion Pixel font: only the latin variants are used, the other languages are ~7 MB each
+Content/Fonts/**/*.ttf
+!Content/Fonts/**/*-latin.ttf

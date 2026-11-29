@@ -5,7 +5,7 @@
     <RollForward>Major</RollForward>
     <PublishReadyToRun>false</PublishReadyToRun>
     <TieredCompilation>false</TieredCompilation>
-    <RootNamespace>MonoGame-NeoGameLib-Template</RootNamespace>
+    <RootNamespace>FinalTermProject</RootNamespace>
   </PropertyGroup>
   <PropertyGroup>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -30,6 +30,8 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Content\Scripts\" />
+    <Folder Include="plans\" />
+    <Folder Include="refs\concepts\" />
   </ItemGroup>
   <ItemGroup>
     <Content Include=".github\workflows\init-template.yml" />
