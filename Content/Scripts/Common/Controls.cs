@@ -14,6 +14,9 @@ public static class Controls
     public const string Cancel = "ui.cancel";
     public const string Pause = "ui.pause";
     public const string Fullscreen = "ui.fullscreen";
+     public const string EndTurn = "turn.end";
+
+    public static readonly string[] CardSlots = { "card.1", "card.2", "card.3", "card.4", "card.5", "card.6" };
 
     // temporary, removed in phase 8
     public const string DebugWin = "debug.win";
@@ -30,8 +33,16 @@ public static class Controls
         Map.AddDigital(Down, Keys.S, Keys.Down);
         Map.AddDigital(Left, Keys.A, Keys.Left);
         Map.AddDigital(Right, Keys.D, Keys.Right);
+        
         Map.AddDigital(Confirm, Keys.Enter, Keys.Space);
         Map.AddDigital(Cancel, Keys.Q);
+        Map.AddMouseButton(Cancel, MouseButtons.Right);
+        
+        Map.AddDigital(EndTurn, Keys.E);
+        Keys[] numbers = { Keys.D1, Keys.D2, Keys.D3, Keys.D4, Keys.D5, Keys.D6 };
+        Keys[] numpad = { Keys.NumPad1, Keys.NumPad2, Keys.NumPad3, Keys.NumPad4, Keys.NumPad5, Keys.NumPad6 };
+        for (int i = 0; i < CardSlots.Length; i++) Map.AddDigital(CardSlots[i], numbers[i], numpad[i]);
+        
         Map.AddDigital(Pause, Keys.Escape);
         Map.AddDigital(Fullscreen, Keys.F11);
         Map.AddDigital(DebugWin, Keys.F1);

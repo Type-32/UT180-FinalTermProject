@@ -1,4 +1,5 @@
-﻿using FinalTermProject.Content.Scripts.Common;
+﻿using FinalTermProject.Content.Scripts.Cards;
+using FinalTermProject.Content.Scripts.Common;
 using FinalTermProject.Content.Scripts.GameManagers;
 using FinalTermProject.Content.Scripts.Levels;
 using FinalTermProject.Content.Scripts.Screens;
@@ -23,19 +24,22 @@ public class FinalProject : NeoGame<FinalProject>
         Window.Title = "Catppuccino Dungeons";
 
         new RunGameMan();
+        new DeckGameMan();
+        if (DevScript.Seed is { } seed) DeckGameMan.Singleton.SetSeed(seed);
 
         SetViewportAspect(16, 9);
         LetterboxColor = Color.Black;
         ClearColor = Palette.Crust;
         WorldSamplerState = SamplerState.PointClamp; // crisp pixel art under camera zoom, this setting is similar to that of unity sprite filtering
 
-        SetWindowSize(960, 540);
+        SetWindowSize(DevScript.WindowSize?.X ?? 960, DevScript.WindowSize?.Y ?? 540);
         if (!DevScript.Windowed) SetWindowMode(NeoWindowMode.BorderlessFullscreen);
     }
 
     protected override void OnLoadContent(ContentManager CM)
     {
         Controls.Init();
+        CardLibrary.Load(Assets);
 
         foreach (string floor in Floors)
         {
@@ -49,11 +53,12 @@ public class FinalProject : NeoGame<FinalProject>
         StartScreen.Show();
     }
 
-    // start fresh from floor 1
-    public void StartRun()
+    // start fresh, usually from floor 1
+    public void StartRun(int floor = 1)
     {
         RunGameMan.Singleton.ResetRun();
-        EnterFloor(1);
+        DeckGameMan.Singleton.ResetDeck();
+        EnterFloor(floor);
     }
 
     // floors count from 1
@@ -94,8 +99,7 @@ public class FinalProject : NeoGame<FinalProject>
         if (DevScript.Floor is { } devFloor && !_devFloorEntered)
         {
             _devFloorEntered = true;
-            RunGameMan.Singleton.ResetRun();
-            EnterFloor(System.Math.Clamp(devFloor, 1, Floors.Length));
+            StartRun(System.Math.Clamp(devFloor, 1, Floors.Length));
         }
         DevScript.Update(this);
 

@@ -19,3 +19,14 @@ Raw notes per phase, to be rewritten into the final progress document (at least 
 - All game rules run on cell coordinates in `GridComponent`, not on colliders. Walls are just cells tagged `solid`, and the edge of the map counts as a wall. `GridBodyComponent` gives an object a cell; the cell changes instantly and the sprite eases after it.
 - The exit uses a custom `CellEventSpec` that holds a list of map actions, and a custom `NextFloorAction`. It works like the library's `TriggerSpec`, but fires when the player's move ends on that cell. That keeps exits data-driven without colliders, which would misfire while a sprite slides past.
 - Testing: I added `DevScript`, a set of command-line flags that start a floor, feed steps to the player from inside the game, save a screenshot and quit. Before that, I tested by sending fake key presses through Windows, and they went into a different program that had focus. Lesson: never test by injecting OS-level input.
+
+## Phase 3: Card system (2026-11-29)
+
+- Every action is now a card. The kitty no longer reads the arrow keys; `TurnManagerComponent` is the only thing that reads gameplay input. You pick a card with 1 to 6 or a click, aim it with WASD or by clicking a tile, and Q or right click puts it back.
+- Cards are data, not code. `Data/Cards/cards.json` lists each card's name, type, cost, art, description and a list of effects, plus the starter deck. Effects are small C# records (move, damage, block, heal, lose HP) written in the same `{ "type", "properties" }` shape as the map specs, so a new card that combines existing effects needs no code. The file is checked at startup and any mistake stops the game with the card's name and where in the file it is.
+- `DeckGameMan` keeps the deck for the whole run and rebuilds the draw, hand and discard piles at the start of each floor. A card that can't happen, like a Step into a wall, is refused with a little shake instead of being wasted.
+- The hand is drawn by hand: the library's UI has no inline colours or text wrapping, so `CardElement` draws the template, art, cost, name and type itself and wraps the description word by word, colouring keywords like "10 HP". `HandComponent` fans the cards like the concept, lifts the hovered card and eases every card toward its spot.
+- Problems hit:
+  - A static class named `Cards` clashed with the `Cards` namespace, so it became `CardLibrary`.
+  - The dev driver first ran a frame before the turn manager had started, so it saw an empty hand; it now waits for `OnStart`.
+  - JSON errors inside an effect lost the card's path because the inner read starts fresh; the converter rethrows so the message says which card.

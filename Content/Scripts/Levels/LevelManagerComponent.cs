@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using FinalTermProject.Content.Scripts.Cards;
 using FinalTermProject.Content.Scripts.Common;
 using FinalTermProject.Content.Scripts.Grid;
 using FinalTermProject.Content.Scripts.Player;
@@ -13,11 +14,13 @@ public class LevelManagerComponent : NeoComponent
 {
     public const string SpawnTag = "spawn";
 
-    private readonly string _floor;
 
     public GridComponent Grid { get; private set; }
     public PlayerComponent Player { get; private set; }
     public CameraFollowComponent Camera { get; private set; }
+    public TurnManagerComponent Turn { get; private set; }
+    
+    private readonly string _floor;
 
     public LevelManagerComponent(string floor) : base()
     {
@@ -42,5 +45,7 @@ public class LevelManagerComponent : NeoComponent
         Camera = ParentWorld
             .Instantiate("Camera", new Transform(spawn.Transform.Position))
             .AddComponent(new CameraFollowComponent() { Target = Player.ParentTransform });
+
+        Turn = ParentObject.AddComponent(new TurnManagerComponent(Player, Grid));
     }
 }

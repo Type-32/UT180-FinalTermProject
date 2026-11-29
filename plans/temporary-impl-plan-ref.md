@@ -59,11 +59,11 @@ Anything marked **ASSUMED** is a default I picked for an open design question. C
 | Energy | **ASSUMED** max 7 (the concept HUD shows 7). Cards cost 0 to 3. Refills only at a recovery tile. Shown as the number inside the paw |
 | Reshuffle cost | 1 energy. **ASSUMED** at 0 energy it costs 5 HP instead, so the player is never locked out |
 | Always able to move | **ASSUMED** the starter deck has several 0-cost `Step` cards (move 1 tile), so a hand almost always has a move |
-| Playing a card | Pick a card (click it, or keys 1 to 6), then pick a direction (WASD or arrows). Cards with no direction resolve at once. Right click or Q cancels the pick |
+| Playing a card | Pick a card (click it, or keys 1 to 6), then aim it (WASD, arrows, or click a tile). Cards with no direction play on Enter or when picked again. Right click or Q cancels the pick. A card whose effects can't happen (Step into a wall) is refused with a shake, not wasted |
 | Enemy turn | **ASSUMED** enemies act once every time the player ends a turn (E or the End Turn button), reshuffle or not |
 | Player HP | 100 |
 | Run state | HP, energy, gold, key, deck and floor number live in `RunGameMan` and survive floor changes. A new run resets them |
-| Card definitions | In code, a static registry of `CardDef` records. Levels are the external-file requirement, cards do not need to be |
+| Card definitions | Data-driven: `Data/Cards/cards.json` holds every card (name, type, cost, art, aim, description with `{colour|text}` keywords, list of effects) and the deck lists. Effects are small C# records (`MoveEffect`, `DamageEffect`, `BlockEffect`, `HealEffect`, `LoseHpEffect`) written as `{ "type", "properties" }` like map specs. Loaded once at startup; any mistake throws with the card's id |
 
 Starter deck (**ASSUMED**, 12 cards so two hands fit before a reshuffle): 5x Step, 3x Strike, 1x Dash, 1x Guard, 1x Cleave, 1x Coffee!.
 
@@ -74,9 +74,9 @@ Every card has a type, shown in the dark banner on the card (the concept shows `
 | Step | MOVE | 0 | Move 1 tile in a direction |
 | Dash | MOVE | 1 | Move up to 3 tiles in a direction, stops at walls and enemies |
 | Strike | ATTACK | 1 | 10 damage to the adjacent tile in a direction |
-| Cleave | ATTACK | 2 | 8 damage to all 4 adjacent tiles |
+| Cleave | ATTACK | 2 | 16 damage to the adjacent tile in a direction (more than Strike, one more energy) |
 | Bolt | ATTACK | 2 | 12 damage to the first enemy in a line, range 4 |
-| Guard | SKILL | 1 | Block the next 8 damage this enemy turn |
+| Guard | SKILL | 1 | Gain 8 block until your next turn |
 | Coffee! | SKILL | 1 | Regenerate 10 HP (from the concept card; art exists) |
 | Reckless Lunge | ATTACK | 0 | Move 2 and deal 6 damage on arrival, lose 4 HP (the "0 energy at another cost" card) |
 
@@ -154,7 +154,10 @@ Content/
                    NextFloorAction.cs, RecoverAction.cs
     Grid/          GridComponent.cs (one per floor world), GridBodyComponent.cs (an object's cell + easing)
     Player/        PlayerComponent.cs
-    Cards/         CardType.cs, CardDef.cs, Cards.cs (registry), CardEffects.cs, TurnManagerComponent.cs
+    Cards/         CardType.cs, CardAim.cs, CardDef.cs, CardText.cs (keyword markup), CardLibrary.cs (loads cards.json),
+                   TurnManagerComponent.cs
+    Cards/Effects/ ICardEffect.cs, CardContext.cs, CardEffectConverter.cs, CardArea.cs, MoveEffect.cs,
+                   DamageEffect.cs, BlockEffect.cs, HealEffect.cs, LoseHpEffect.cs
     Combat/        HealthComponent.cs
     Enemies/       EnemyKind.cs, EnemySpec.cs, EnemyComponent.cs, SlimeBrainComponent.cs, SpitterBrainComponent.cs
     Items/         PickupKind.cs, PickupSpec.cs, PickupComponent.cs, LockedDoorSpec.cs,
@@ -166,6 +169,7 @@ Data/
   neo.project.json, FinalTermProject.neoschema.json   (generated on build)
   NeoPrefabs/dungeon.neoprefabs.json
   NeoMaps/floor1.neomap.json ... floor5.neomap.json
+  Cards/cards.json                   every card and deck list (copied next to the exe by the csproj)
 docs/progress.md                     the progress document, added to after every phase
 ```
 
@@ -204,18 +208,15 @@ Check: start to gameplay to game over to restart works in a loop with no leftove
 
 Check: the player can't enter walls, all five floors load from their files, each exit advances, and floor 5's exit shows the win screen.
 
-### Phase 3: Card system (no rubric points; total 35)
+### Phase 3: Card system (no rubric points; total 35) — built 2026-11-29, checked with `DevScript` (plays, refusals, End Turn, reshuffle, Dash through the exit); mouse not hand-tested
 
-1. `CardType` enum (`Move`, `Attack`, `Skill`), `CardDef` record (id, name, type, cost, description, art path, needs direction, effect) and the `Cards` registry with the table in section 1.
-2. `CardEffects`: one static method per effect, taking the player, the grid and a direction.
-3. `DeckGameMan`: draw pile, hand, discard; `StartFloor()`, `DrawHand()`, `Play(index, direction)`, `EndTurn()`, reshuffle, and `OnChanged`.
-4. `TurnManagerComponent`, added by the level manager: holds the phase (choosing a card, picking a direction, enemies acting) and is the only place that reads card input. Replaces the arrow-key movement from phase 1.
-5. `CardElement`, a custom `NeoUIElement` (140x200) that draws, in order: the card art at (7, 49), `blank_card_slot_in` on top, cost in the bubble, name in the pill, type in the banner, then the description lines. Description text is drawn at half scale so it's 1 screen pixel per font pixel, finer than the card, like the concept. Keywords such as "10 HP" are drawn as separate coloured segments, because `NeoLabel` has no inline colours.
-6. `HandComponent`: one canvas at the bottom right, `PixelPerfect` with reference 960x540 (2x at 1080p).
-   - Positions every `CardElement` itself in the concept's diagonal fan, not with a flexbox.
-   - On hover, the hovered card rises to full height, cards to its left move left and down, and all cards ease to their targets each frame.
-   - Clicking or pressing keys 1 to 6 picks a card; the picked card stays raised.
-   - Draw and discard counts and an End Turn button sit beside the hand.
+1. Cards are data: `Data/Cards/cards.json` (see section 1). `CardLibrary.Load` reads it with the map files' JSON rules plus a converter for effect entries, then checks every card (effects, aim, art, keyword colours) and deck list.
+2. Effects implement `ICardEffect` (`NeedsDirection`, `CanPlay`, `Apply`) and get a `CardContext` (player, grid, direction). A card plays only if every effect's `CanPlay` passes. `DamageEffect` finds its targets now; phase 5 makes them take damage.
+3. `DeckGameMan`: the run's deck plus draw, hand and discard; `ResetDeck()`, `StartFloor()`, `DrawHand()`, `TakeFromHand()`, `Discard()`, `DiscardHand()`, reshuffle, `OnChanged`. `TurnManagerComponent` does the playing, since effects need the floor.
+4. `TurnManagerComponent`, added by the level manager, is the only reader of gameplay input. `EndTurn()` has the slot where enemies act in phase 5. `RunGameMan` got `Block`, `Heal`, `LoseHp`, `AddBlock`, `ClearBlock` for the effects (no HUD yet).
+5. `CardElement` draws the card as described; description text is 1 screen pixel per font pixel at 2x and up.
+6. `HandComponent` owns the canvas (order 10), the fan, hover easing, the raised and outlined selection, the deny shake, pile counts, End Turn and a controls hint.
+7. `DevScript` gained `--plays`, `--hover`, `--seed` and `--window`.
 
 Check: moving only works through cards, the hand discards and redraws on End Turn, the piles reshuffle when the draw pile runs out, the counts match, and the hand looks like the two concept mockups.
 
