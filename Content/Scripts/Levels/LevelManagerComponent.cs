@@ -7,7 +7,7 @@ using NeoGameLib.NeoRendering;
 
 namespace FinalTermProject.Content.Scripts.Levels;
 
-// builds one floor's world. one of these is created by each floor world's builder, so reloading a floor rebuilds it from scratch
+// builds the world of one floor
 public class LevelManagerComponent : NeoComponent
 {
     private readonly string _floor;
@@ -33,7 +33,6 @@ public class LevelManagerComponent : NeoComponent
             .AddComponent(new CameraFollowComponent() { Target = Player.ParentTransform });
     }
 
-    // phase 1 only: a checkerboard so stepping is visible. phase 2 replaces this with the floor's neomap file
     private void BuildPlaceholderFloor()
     {
         Texture2D cell = Assets.Load<Texture2D>("Sprites/whitecell");
@@ -45,7 +44,7 @@ public class LevelManagerComponent : NeoComponent
                 NeoObject tile = ParentWorld.Instantiate($"Tile-{row}-{col}", new Transform(new Vector2(col, row) * PlayerComponent.CellSize));
                 NeoSpriteRenderer renderer = tile.AddComponent(new NeoSpriteRenderer(RenderBus, cell));
                 renderer.Color = (row + col) % 2 == 0 ? Palette.Base : Palette.Mantle;
-                renderer.Depth = 1f; // higher depth draws earlier, so the floor sits behind the kitty
+                renderer.Depth = Depths.Floor;
             }
         }
     }

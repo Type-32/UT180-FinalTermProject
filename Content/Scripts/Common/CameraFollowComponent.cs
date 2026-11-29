@@ -5,10 +5,9 @@ using NeoGameLib.NeoRendering;
 
 namespace FinalTermProject.Content.Scripts.Common;
 
-// same lerp camera as assignment 4, plus a zoom that follows the viewport size
 public class CameraFollowComponent : NeoComponent
 {
-    // the world is designed for a 960x540 view (20x11 tiles of 48px). bigger viewports zoom by whole numbers so pixels stay square
+    // the world is a 960x540 view (20x11 tiles of 48px).
     public const float ReferenceHeight = 540f;
 
     public Transform Target { get; set; }
@@ -42,6 +41,6 @@ public class CameraFollowComponent : NeoComponent
 
     private void UpdateZoom()
     {
-        Camera.Zoom = MathF.Max(1f, MathF.Floor(RenderBus.GraphicsViewport.Height / ReferenceHeight));
+        Camera.Zoom = Math.Clamp(MathF.Floor(RenderBus.GraphicsViewport.Height / ReferenceHeight), 1f, Depths.MaxZoom);
     }
 }

@@ -48,7 +48,10 @@ Anything marked **ASSUMED** is a default I picked for an open design question. C
 | Topic | Decision |
 |---|---|
 | Window | Designed at 1920x1080 (the concept mockups' size). `SetViewportAspect(16, 9)`, `WorldSamplerState = SamplerState.PointClamp`, `ClearColor` = Frappé crust `#232634` |
-| Tiles | 48x48 px cells, so the 36x47 kitty fits one cell. Camera zoom 2 at 1080p (20x11 tiles on screen), camera follows the player |
+| Window | Starts borderless fullscreen; F11 toggles a 960x540 window. `dotnet run -- --floor N` skips the menu (dev shortcut) |
+| Tiles | 48x48 px cells, so the 36x47 kitty fits one cell. The view is designed as 960x540 (20x11 tiles). Camera zoom = viewport height / 540 rounded down, between 1 and 4, so pixels stay square. UI canvases use the same 960x540 reference with `PixelPerfect` |
+| Sprite depth | Higher depth draws further back, and **depth x camera zoom must stay at or under 1** (NeoCamera 0.4.5 scales z by the zoom, so deeper sprites get clipped and vanish). All depths come from `Depths` (0 to 0.20), and `SpriteSpec.depth` in map files must stay in that range |
+| Fonts | `.spritefont` `Size` 9 (9pt = 12px) with `UseKerning` true; with kerning off MonoGame drops the font's letter spacing |
 | Art | Real sprites where they exist (section 1a). Tiles and enemies with no art yet use one white texture tinted per prefab with `SpriteSpec.color` |
 | Palette | Catppuccin **Frappé**, because that's what the sprites use (section 1a). One static `Palette` class with the Frappé colors as `Color` fields; UI and code use only these |
 | Hand size | 6, taken from the concept mockups. One constant in `DeckGameMan` |
@@ -94,7 +97,7 @@ Enemies:
 `Content/Fonts/Monospaced/` and `Content/Fonts/Proportional/`, seven language variants each (~7 MB per file).
 
 - Only the **latin** variants go into `Content.mgcb`: `Fonts/FusionPixelProportional` (card names, descriptions, menus) and `Fonts/FusionPixelMono` (numbers: HP, energy, cost, gold). In the concept, "Coffee!" is proportional and "HP 52/100" is monospaced.
-- `.spritefont` files: `Size` 12 (the font's native pixel size, so it stays crisp), character regions 32 to 126 plus `•` (U+2022, used in card descriptions).
+- `.spritefont` files: `Size` 9 (points; 9pt is the font's native 12px, so it stays crisp), `UseKerning` true, character regions 32 to 126 plus `•` (U+2022, used in card descriptions).
 - Keep the `OFL.txt` and `LICENSES/` folders with the fonts; the OFL requires it.
 
 ### Sprites
@@ -172,7 +175,7 @@ Specs and actions must stay in the game project: the library doesn't discover th
 
 Every phase ends the same way: `dotnet build` is clean, the game runs, the phase checklist passes by hand, a paragraph goes into `docs/progress.md`, and the work is committed.
 
-### Phase 1: Skeleton (Scenes 5, Player class 5; total 10)
+### Phase 1: Skeleton (Scenes 5, Player class 5; total 10) — built 2026-11-28, keyboard flow not yet play-tested
 
 1. Cleanup: set `RootNamespace` to `FinalTermProject`, fix the project path in `.vscode/launch.json`, remove the Escape-to-exit code from `OnUpdate`.
 2. Content: the two Fusion Pixel `.spritefont` files (section 1a), `whitecell.png`, and the existing sprite `.png`s added to `Content.mgcb`.

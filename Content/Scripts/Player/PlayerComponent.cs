@@ -12,13 +12,13 @@ public class PlayerComponent : NeoComponent
     public const int CellSize = 48;
 
     private NeoSpriteRenderer _renderer;
-    private Vector2 _target; // where the kitty is going. the sprite eases towards it so a step reads as a hop instead of a teleport
+    private Vector2 _target; // move pos target for the kitty as lerp target
 
     public float MoveSnappiness { get; set; } = 18f;
 
     public override void OnAwake()
     {
-        _renderer = ParentObject.AddComponent(new NeoSpriteRenderer(RenderBus, Assets.Load<Texture2D>("Sprites/Characters/player_kitty_base")));
+        _renderer = ParentObject.AddComponent(new NeoSpriteRenderer(RenderBus, Assets.Load<Texture2D>("Sprites/Characters/player_kitty_base")) { Depth = Depths.Actor });
         _target = ParentTransform.Position;
     }
 
@@ -30,7 +30,6 @@ public class PlayerComponent : NeoComponent
         ParentTransform.Position = Vector2.Lerp(ParentTransform.Position, _target, 1f - MathF.Exp(-MoveSnappiness * dt));
     }
 
-    // phase 1 only: free stepping with the arrow keys. cards take over movement in phase 3
     private void ReadMovement()
     {
         Point step = Point.Zero;
@@ -44,7 +43,7 @@ public class PlayerComponent : NeoComponent
         FaceTowards(step.X);
     }
 
-    // the kitty sheet faces right, so facing left is a negative x scale
+    // the kitty sheet faces right by default
     private void FaceTowards(int dx)
     {
         if (dx == 0) return;
