@@ -39,11 +39,12 @@
       "legend": {
         "S": "Spawn",
         "E": "Exit",
-        " ": null
+        " ": null,
+        "R": "Recovery"
       },
       "rows": [
         "",
-        "",
+        "       R",
         "   S",
         "",
         "",

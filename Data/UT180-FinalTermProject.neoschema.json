@@ -16,6 +16,7 @@
     "DestroyAction",
     "LoadWorldAction",
     "NextFloorAction",
+    "RecoverAction",
     "SetEnabledAction",
     "SwitchWorldAction",
     "UnloadWorldAction"
@@ -172,6 +173,20 @@
             },
             "properties": {
               "$ref": "#/$defs/action:NextFloorAction"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "RecoverAction"
+            },
+            "properties": {
+              "$ref": "#/$defs/action:RecoverAction"
             }
           },
           "required": [
@@ -514,6 +529,22 @@
       "type": "object",
       "properties": {
         "floor": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "action:RecoverAction": {
+      "type": "object",
+      "properties": {
+        "amount": {
           "anyOf": [
             {
               "type": "integer"

@@ -56,7 +56,7 @@ Anything marked **ASSUMED** is a default I picked for an open design question. C
 | Palette | Catppuccin **Frappé**, because that's what the sprites use (section 1a). One static `Palette` class with the Frappé colors as `Color` fields; UI and code use only these |
 | Hand size | 6, taken from the concept mockups. One constant in `DeckGameMan` |
 | Deck flow | Draw pile, hand, discard pile. Ending the turn discards the hand and draws a new one. When the draw pile is short, the discard pile is shuffled back in |
-| Energy | **ASSUMED** max 7 (the concept HUD shows 7). Cards cost 0 to 3. Refills only at a recovery tile. Shown as the number inside the paw |
+| Energy | **ASSUMED** max 7 (the concept HUD shows 7). Cards cost 0 to 3. Carries over between floors and refills only at a recovery tile, which is used up on the spot. Shown as the number inside the paw |
 | Reshuffle cost | 1 energy. **ASSUMED** at 0 energy it costs 5 HP instead, so the player is never locked out |
 | Always able to move | **ASSUMED** the starter deck has several 0-cost `Step` cards (move 1 tile), so a hand almost always has a move |
 | Playing a card | Pick a card (click it, or keys 1 to 6), then aim it (WASD, arrows, or click a tile). Cards with no direction play on Enter or when picked again. Right click or Q cancels the pick. A card whose effects can't happen (Step into a wall) is refused with a shake, not wasted |
@@ -220,15 +220,14 @@ Check: the player can't enter walls, all five floors load from their files, each
 
 Check: moving only works through cards, the hand discards and redraws on End Turn, the piles reshuffle when the draw pile runs out, the counts match, and the hand looks like the two concept mockups.
 
-### Phase 4: Energy and HP (Player stats in UI 5; total 40)
+### Phase 4: Energy and HP (Player stats in UI 5; total 40) — built 2026-11-29, checked with `DevScript` (spending, dimming, refusal at 0 energy, recovery tile, reshuffle charge, death by reshuffle)
 
-1. `RunGameMan` gets HP, max HP, energy, max energy and block, raising `OnChanged`.
-2. Cards check and spend energy; cards you can't afford are dimmed. Reshuffle spends 1 energy, or 5 HP at 0 energy.
-3. A `Recovery` prefab: `CellEventSpec` with `[ RecoverAction ]`, which refills energy.
-4. `HudComponent` (bottom left, like the concept): `manapaw` with the energy number in the big pad, `HP x/100` in mono green above `hp_bar_bg` + `hp_bar_fill` cut to HP / max HP. Floor number at the top right.
-5. HP at 0 shows the game over screen.
-
-Check: energy drops as cards are played, refills at a recovery tile, the HUD matches at every step, and death reaches game over.
+1. `RunGameMan` has HP, max HP, energy (starts at max 7), block, `CanAfford`, `SpendEnergy`, `RecoverEnergy`, `PayForReshuffle`, raising `OnChanged`. Energy carries over between floors.
+2. Picking or playing a card you can't afford is refused with the shake, and those cards are dimmed. `DeckGameMan`'s reshuffle charges 1 energy, or 5 HP at 0 energy.
+3. `Recovery` prefab (folder `Items`, `manapaw` sprite): `CellEventSpec` with `[ RecoverAction, DestroyAction ]`, so it refills energy once and disappears. One on floor 1, two on each of floors 2 to 5.
+4. `HudComponent` (bottom left, like the concept): `manapaw` at 2x with the energy number in the big pad (red at 0), `HP x/100` in mono green above `hp_bar_bg` + `hp_bar_fill` cut (not squashed) to HP / max HP, `+N block` beside the HP text. Floor number at the top right.
+5. HP at 0 after a card or an End Turn shows the game over screen.
+6. `DevScript` gained `--hp N` and `--energy N`.
 
 ### Phase 5: Enemies and combat (Action 10, Enemy Health 5, Smart Enemy 5; total 60)
 

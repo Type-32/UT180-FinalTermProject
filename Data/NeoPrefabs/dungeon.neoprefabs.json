@@ -37,6 +37,14 @@
         { "type": "SpriteSpec", "properties": { "texture": "Sprites/whitecell", "depth": 0.16, "color": { "r": 166, "g": 209, "b": 137, "a": 200 } } },
         { "type": "CellEventSpec", "properties": { "onEnter": [ { "type": "NextFloorAction", "properties": {} } ] } }
       ]
+    },
+    "Recovery": {
+      "folder": "Items",
+      "tags": [ "recovery" ],
+      "specs": [
+        { "type": "SpriteSpec", "properties": { "texture": "Sprites/Hud/manapaw", "depth": 0.08 } },
+        { "type": "CellEventSpec", "properties": { "onEnter": [ { "type": "RecoverAction", "properties": {} }, { "type": "DestroyAction", "properties": {} } ] } }
+      ]
     }
   },
   "colliders": {}

@@ -30,3 +30,12 @@ Raw notes per phase, to be rewritten into the final progress document (at least 
   - A static class named `Cards` clashed with the `Cards` namespace, so it became `CardLibrary`.
   - The dev driver first ran a frame before the turn manager had started, so it saw an empty hand; it now waits for `OnStart`.
   - JSON errors inside an effect lost the card's path because the inner read starts fresh; the converter rethrows so the message says which card.
+
+## Phase 4: Energy and HP (2026-11-29)
+
+- Cards now cost energy. You start a run with 7, it carries over between floors, and the only way to get it back is a recovery tile (the paw on the floor), which refills it and disappears. Cards you can't afford are greyed out and shake if you try them. Step costs 0, so you can always move.
+- Running out of cards to draw reshuffles the discard pile, which costs 1 energy, or 5 HP when you have none. That keeps a broke player moving but makes it hurt, and it can kill you.
+- The HUD follows the concept: the paw with your energy in its big pad (red at 0), the HP text and bar, block next to the HP when you have some, and the floor number in the top right. The HP bar is cut rather than squashed, so its pixels stay square.
+- The recovery tile needed no new system: it's a prefab whose `CellEventSpec` runs a new `RecoverAction` and then the library's own `DestroyAction`.
+- The card descriptions were too small to read at 1 screen pixel per font pixel, so they now draw at the same size as the card names.
+- Problem hit: once the player died the floor was gone, and the dev driver waited forever for it to come back instead of taking its screenshot.
