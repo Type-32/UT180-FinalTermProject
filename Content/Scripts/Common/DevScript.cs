@@ -20,6 +20,7 @@ namespace FinalTermProject.Content.Scripts.Common;
 //   --windowed       stay in the 960x540 window instead of going fullscreen
 //   --window 1920x1080  windowed at that size instead (to see the ui at 2x)
 //   --seed N         fixed shuffle, so --plays hits the same hand every run
+//   --hp N / --energy N   start the floor with that much HP / energy
 // moves run before plays. every command prints a line to stdout
 public static class DevScript
 {
@@ -37,6 +38,7 @@ public static class DevScript
     public static bool Windowed { get; private set; }
     public static Point? WindowSize { get; private set; }
     public static int? Seed { get; private set; }
+    private static int? _hp, _energy;
     public static bool Active { get; private set; }
 
     public static void Parse(string[] args)
@@ -56,6 +58,8 @@ public static class DevScript
                 case "--window" when value.Split('x') is [var w, var h] && int.TryParse(w, out int width) && int.TryParse(h, out int height):
                     Windowed = true; WindowSize = new Point(width, height); i++; break;
                 case "--seed" when int.TryParse(value, out int seed): Seed = seed; i++; break;
+                case "--hp" when int.TryParse(value, out int hp): _hp = hp; i++; break;
+                case "--energy" when int.TryParse(value, out int energy): _energy = energy; i++; break;
             }
         }
 
@@ -72,11 +76,14 @@ public static class DevScript
         // the floor builds on its first tick, so the player and hand show up a frame after the world loads
         TurnManagerComponent turn = Find<TurnManagerComponent>(game);
         if (turn is not { HasRanOnStart: true }) turn = null;
-        if (turn is null && (_commands.Count > 0 || Floor is not null)) return;
+        if (turn is null && (_commands.Count > 0 || (Floor is not null && !_printedHand))) return;
 
         if (turn is not null && !_printedHand)
         {
             _printedHand = true;
+            RunGameMan run = RunGameMan.Singleton;
+            if (_hp is { } hp) run.LoseHp(run.Hp - hp);
+            if (_energy is { } energy) run.SpendEnergy(run.Energy - energy);
             Console.WriteLine($"start: {State(game)}");
         }
 
@@ -142,7 +149,7 @@ public static class DevScript
         RunGameMan run = RunGameMan.Singleton;
         PlayerComponent player = Find<PlayerComponent>(game);
         string at = player is null ? "gone" : $"({player.Body.Cell.X},{player.Body.Cell.Y})";
-        return $"floor {run.Floor}, player {at}, hp {run.Hp} block {run.Block}, hand [{string.Join(" ", deck.Hand)}], draw {deck.DrawPile.Count} discard {deck.DiscardPile.Count}";
+        return $"floor {run.Floor}, player {at}, hp {run.Hp} block {run.Block} energy {run.Energy}, hand [{string.Join(" ", deck.Hand)}], draw {deck.DrawPile.Count} discard {deck.DiscardPile.Count}";
     }
 
     // called from OnDrawUI: the world and canvases are in the back buffer by then

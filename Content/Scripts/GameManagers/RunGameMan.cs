@@ -6,6 +6,9 @@ namespace FinalTermProject.Content.Scripts.GameManagers;
 public class RunGameMan : NeoSingleton<RunGameMan>
 {
     public const int StartingHp = 100;
+    public const int StartingEnergy = 7;
+    public const int ReshuffleEnergyCost = 1;
+    public const int ReshuffleHpCost = 5;
 
     public Action OnChanged = () => { };
 
@@ -13,6 +16,8 @@ public class RunGameMan : NeoSingleton<RunGameMan>
     public int MaxHp { get; private set; } = StartingHp;
     public int Hp { get; private set; } = StartingHp;
     public int Block { get; private set; }
+    public int MaxEnergy { get; private set; } = StartingEnergy;
+    public int Energy { get; private set; } = StartingEnergy;
 
     public bool IsDead => Hp <= 0;
 
@@ -21,6 +26,7 @@ public class RunGameMan : NeoSingleton<RunGameMan>
         Floor = 1;
         MaxHp = Hp = StartingHp;
         Block = 0;
+        MaxEnergy = Energy = StartingEnergy;
         OnChanged?.Invoke();
     }
 
@@ -53,5 +59,25 @@ public class RunGameMan : NeoSingleton<RunGameMan>
         if (Block == 0) return;
         Block = 0;
         OnChanged?.Invoke();
+    }
+
+    public bool CanAfford(int cost) => cost <= Energy;
+
+    public void SpendEnergy(int cost)
+    {
+        Energy = Math.Max(0, Energy - cost);
+        OnChanged?.Invoke();
+    }
+
+    public void RecoverEnergy(int? amount = null)
+    {
+        Energy = Math.Min(MaxEnergy, Energy + (amount ?? MaxEnergy));
+        OnChanged?.Invoke();
+    }
+
+    public void PayForReshuffle()
+    {
+        if (Energy >= ReshuffleEnergyCost) SpendEnergy(ReshuffleEnergyCost);
+        else LoseHp(ReshuffleHpCost);
     }
 }

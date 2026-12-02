@@ -131,6 +131,7 @@ public class HandComponent : NeoComponent
         {
             CardElement card = _cards[i];
             card.Selected = Turn.Selected == i;
+            card.Dimmed = !RunGameMan.Singleton.CanAfford(card.Card.Cost);
 
             Vector2 target = TargetSpot(i, focus);
             card.Current = Vector2.Lerp(card.Current, target, 1f - MathF.Exp(-Snappiness * dt));
@@ -172,7 +173,7 @@ public class HandComponent : NeoComponent
         _drawOrder.Clear();
         for (int i = _cards.Count - 1; i >= 0; i--)
             if (i != focus) _drawOrder.Add(_cards[i]);
-        if (focus is int f && f >= 0 && f < _cards.Count) _drawOrder.Add(_cards[f]);
+        if (focus is { } f && f >= 0 && f < _cards.Count) _drawOrder.Add(_cards[f]);
 
         bool same = _cardLayer.Children.Count == _drawOrder.Count;
         for (int i = 0; same && i < _drawOrder.Count; i++) same = _cardLayer.Children[i] == _drawOrder[i];

@@ -22,12 +22,14 @@ public class CardElement : NeoUIElement
     private static readonly Rectangle TypeSlot = new(17, 111, 106, 11);
     private static readonly Rectangle DescriptionSlot = new(7, 122, 126, 70); // yes I hardcoded the positions
     private const float DescriptionPadding = 4f;
+    private const float DescriptionScale = 1f;
 
     private readonly List<(string Text, Color Color, Vector2 At)> _words = new();
     private float _wordsScale = -1f;
 
     public CardDef Card { get; }
     public bool Selected { get; set; }
+    public bool Dimmed { get; set; }
 
     // pos var for lerping
     public Vector2 Current { get; set; }
@@ -51,11 +53,11 @@ public class CardElement : NeoUIElement
         float small = SmallTextScale();
 
         if (Card.ArtTexture is { } art) 
-            spriteBatch.Draw(art, at + ArtAt.ToVector2(), Color.White);
+            spriteBatch.Draw(art, at + ArtAt.ToVector2(), Tint(Color.White));
         else 
-            spriteBatch.Draw(pixel, new Rectangle((at + ArtAt.ToVector2()).ToPoint(), ArtSize), Palette.Surface0);
+            spriteBatch.Draw(pixel, new Rectangle((at + ArtAt.ToVector2()).ToPoint(), ArtSize), Tint(Palette.Surface0));
 
-        spriteBatch.Draw(Template, at, Color.White);
+        spriteBatch.Draw(Template, at, Tint(Color.White));
 
         if (Selected)
             DrawOutline(spriteBatch, pixel, new Rectangle(at.ToPoint(), Size.ToPoint()), 2, Palette.Lavender);
@@ -67,14 +69,14 @@ public class CardElement : NeoUIElement
         DrawCentered(spriteBatch, font, Card.Name, at, NameSlot, nameScale, Color.White);
         DrawCentered(spriteBatch, font, Card.Type.ToString().ToUpperInvariant(), at, TypeSlot, small, Palette.Text);
 
-        if (_wordsScale != small) 
-            LayoutDescription(font, small);
+        if (_wordsScale != DescriptionScale) 
+            LayoutDescription(font, DescriptionScale);
         
         Vector2 box = at + DescriptionSlot.Location.ToVector2();
         
         foreach ((string text, Color color, Vector2 offset) in _words) // this format gives me Unity ECS Query PTSD
         {
-            spriteBatch.DrawString(font, text, Snap(box + offset), color, 0f, Vector2.Zero, small, SpriteEffects.None,
+            spriteBatch.DrawString(font, text, Snap(box + offset), Tint(color), 0f, Vector2.Zero, DescriptionScale, SpriteEffects.None,
                 0f);
         }
     }
@@ -135,8 +137,11 @@ public class CardElement : NeoUIElement
     {
         Vector2 size = font.MeasureString(text) * scale;
         Vector2 at = card + slot.Location.ToVector2() + (slot.Size.ToVector2() - size) / 2f;
-        spriteBatch.DrawString(font, text, Snap(at), color, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+        spriteBatch.DrawString(font, text, Snap(at), Tint(color), 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
     }
+
+    // the card grays out when it costs more energy than what you currently have
+    private Color Tint(Color color) => Dimmed ? new Color(color.ToVector3() * 0.5f) : color;
 
     // rounds to whole screen pixels to avoid the text being smeared by the point sampler
     private Vector2 Snap(Vector2 ui)

@@ -94,6 +94,8 @@ public class DeckGameMan : NeoSingleton<DeckGameMan>
         _discard.Clear();
         Shuffle(_draw);
         Reshuffles++;
+        RunGameMan.Singleton.PayForReshuffle();
+
     }
 
     private void ClearPiles()

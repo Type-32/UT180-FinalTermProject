@@ -4,6 +4,7 @@ using FinalTermProject.Content.Scripts.Cards;
 using FinalTermProject.Content.Scripts.Common;
 using FinalTermProject.Content.Scripts.Grid;
 using FinalTermProject.Content.Scripts.Player;
+using FinalTermProject.Content.Scripts.UI;
 using NeoGameLib.NeoGO;
 using NeoGameLib.NeoMapping.DurableMap;
 
@@ -47,5 +48,6 @@ public class LevelManagerComponent : NeoComponent
             .AddComponent(new CameraFollowComponent() { Target = Player.ParentTransform });
 
         Turn = ParentObject.AddComponent(new TurnManagerComponent(Player, Grid));
+        ParentObject.AddComponent<HudComponent>();
     }
 }

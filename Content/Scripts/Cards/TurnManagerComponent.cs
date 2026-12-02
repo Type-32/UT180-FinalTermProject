@@ -113,6 +113,12 @@ public class TurnManagerComponent : NeoComponent
     {
         if (index < 0 || index >= Deck.Hand.Count) return;
 
+        if (!RunGameMan.Singleton.CanAfford(Deck.Hand[index].Cost))
+        {
+            Hand.Deny(index);
+            return;
+        }
+
         if (Selected == index)
         {
             if (SelectedCard.Aim == CardAim.None) 
@@ -135,13 +141,14 @@ public class TurnManagerComponent : NeoComponent
         CardContext ctx = new(_player, _grid, direction);
         if (direction.X != 0) _player.Face(direction.X);
 
-        if (!card.Effects.TrueForAll(e => e.CanPlay(ctx)))
+        if (!RunGameMan.Singleton.CanAfford(card.Cost) || !card.Effects.TrueForAll(e => e.CanPlay(ctx)))
         {
             Hand.Deny(index);
             return false;
         }
 
         Selected = null;
+        RunGameMan.Singleton.SpendEnergy(card.Cost);
         Deck.TakeFromHand(index);
         foreach (ICardEffect effect in card.Effects)
         {
@@ -150,8 +157,13 @@ public class TurnManagerComponent : NeoComponent
         }
         Deck.Discard(card);
 
-        if (RunGameMan.Singleton.IsDead) FinalProject.Singleton.EndRun(false);
+        CheckDeath();
         return true;
+    }
+
+    private static void CheckDeath()
+    {
+        if (RunGameMan.Singleton.IsDead) FinalProject.Singleton.EndRun(false);
     }
 
     public void EndTurn()
@@ -159,6 +171,7 @@ public class TurnManagerComponent : NeoComponent
         Selected = null;
         Deck.DiscardHand();
         StartPlayerTurn();
+        CheckDeath(); // to future me: check death every end turn since reshuffling costs HP
     }
 
     private void StartPlayerTurn()
