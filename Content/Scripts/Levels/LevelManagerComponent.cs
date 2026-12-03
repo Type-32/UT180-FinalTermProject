@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using FinalTermProject.Content.Scripts.Cards;
+using FinalTermProject.Content.Scripts.Combat;
 using FinalTermProject.Content.Scripts.Common;
+using FinalTermProject.Content.Scripts.Effects;
 using FinalTermProject.Content.Scripts.Grid;
 using FinalTermProject.Content.Scripts.Player;
 using FinalTermProject.Content.Scripts.UI;
@@ -49,5 +51,9 @@ public class LevelManagerComponent : NeoComponent
 
         Turn = ParentObject.AddComponent(new TurnManagerComponent(Player, Grid));
         ParentObject.AddComponent<HudComponent>();
+        ParentObject.AddComponent(new RecoverySpawnerComponent { Player = Player, Grid = Grid });
+        ParentObject.AddComponent(new ThreatOverlayComponent { Player = Player });
+        ParentObject.AddComponent<VfxComponent>();
+        ParentObject.AddComponent(new IndicatorComponent { Player = Player });
     }
 }

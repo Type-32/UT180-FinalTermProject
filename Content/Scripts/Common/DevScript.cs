@@ -3,7 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using FinalTermProject.Content.Scripts.Cards;
+using FinalTermProject.Content.Scripts.Enemies;
 using FinalTermProject.Content.Scripts.GameManagers;
+using FinalTermProject.Content.Scripts.Grid;
+using FinalTermProject.Content.Scripts.Levels;
 using FinalTermProject.Content.Scripts.Player;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -14,18 +17,20 @@ namespace FinalTermProject.Content.Scripts.Common;
 // command-line test driver, so a floor can be checked without anyone touching the keyboard:
 //   --floor N        start on floor N instead of the menu
 //   --moves UULRD    raw steps fed straight to the player, skipping cards (U/D/L/R)
-//   --plays "1R 3 3 E"  card input: "1R" plays hand card 1 aimed right, "3" picks card 3 (picking it again plays an unaimed card), "E" ends the turn
+//   --plays "1R 3 3 E"  card input: "1R" plays hand card 1 aimed right, "3" picks card 3 (picking it again plays an unaimed card), "E" ends the turn, "Z" empties your energy
 //   --hover N        pretend the mouse is over hand card N (for screenshots)
 //   --shot out.png   after everything settles, save the frame as a png and quit
 //   --windowed       stay in the 960x540 window instead of going fullscreen
 //   --window 1920x1080  windowed at that size instead (to see the ui at 2x)
 //   --seed N         fixed shuffle, so --plays hits the same hand every run
 //   --hp N / --energy N   start the floor with that much HP / energy
+//   --at X,Y         start the floor standing on that cell
+//   --settle N       frames to wait before --shot (default 45; small numbers catch effects mid-air)
 // moves run before plays. every command prints a line to stdout
 public static class DevScript
 {
     private const int FramesPerStep = 10;
-    private const int SettleFrames = 45;
+    private static int SettleFrames = 45;
 
     private static readonly Queue<string> _commands = new();
     private static int _wait;
@@ -39,6 +44,7 @@ public static class DevScript
     public static Point? WindowSize { get; private set; }
     public static int? Seed { get; private set; }
     private static int? _hp, _energy;
+    private static Point? _at;
     public static bool Active { get; private set; }
 
     public static void Parse(string[] args)
@@ -58,7 +64,9 @@ public static class DevScript
                 case "--window" when value.Split('x') is [var w, var h] && int.TryParse(w, out int width) && int.TryParse(h, out int height):
                     Windowed = true; WindowSize = new Point(width, height); i++; break;
                 case "--seed" when int.TryParse(value, out int seed): Seed = seed; i++; break;
+                case "--settle" when int.TryParse(value, out int settle): SettleFrames = settle; i++; break;
                 case "--hp" when int.TryParse(value, out int hp): _hp = hp; i++; break;
+                case "--at" when value.Split(',') is [var x, var y] && int.TryParse(x, out int ax) && int.TryParse(y, out int ay): _at = new Point(ax, ay); i++; break;
                 case "--energy" when int.TryParse(value, out int energy): _energy = energy; i++; break;
             }
         }
@@ -84,8 +92,15 @@ public static class DevScript
             RunGameMan run = RunGameMan.Singleton;
             if (_hp is { } hp) run.LoseHp(run.Hp - hp);
             if (_energy is { } energy) run.SpendEnergy(run.Energy - energy);
+            if (_at is { } at && Find<PlayerComponent>(game) is { } p)
+            {
+                if (!p.Body.Teleport(at)) Console.WriteLine($"--at {at.X},{at.Y}: can't stand there");
+                game.WorldManager.LoadedWorlds.First().FindComponent<CameraFollowComponent>()?.Snap();
+            }
             Console.WriteLine($"start: {State(game)}");
         }
+
+        if (turn is { EnemiesActing: true }) return; // let the enemy turn play out like a player would have to
 
         if (_commands.TryDequeue(out string command))
         {
@@ -107,6 +122,13 @@ public static class DevScript
             Point from = player.Body.Cell;
             bool moved = player.Step(DirectionOf(command[1]));
             Console.WriteLine($"step {command[1]}: ({from.X},{from.Y}) {(moved ? "moved" : "blocked")}, {State(game)}");
+            return;
+        }
+
+        if (command == "Z")
+        {
+            RunGameMan.Singleton.SpendEnergy(RunGameMan.Singleton.Energy);
+            Console.WriteLine($"drain energy: {State(game)}");
             return;
         }
 
@@ -149,7 +171,40 @@ public static class DevScript
         RunGameMan run = RunGameMan.Singleton;
         PlayerComponent player = Find<PlayerComponent>(game);
         string at = player is null ? "gone" : $"({player.Body.Cell.X},{player.Body.Cell.Y})";
-        return $"floor {run.Floor}, player {at}, hp {run.Hp} block {run.Block} energy {run.Energy}, hand [{string.Join(" ", deck.Hand)}], draw {deck.DrawPile.Count} discard {deck.DiscardPile.Count}";
+        return $"floor {run.Floor}, player {at}, hp {run.Hp} block {run.Block} energy {run.Energy}, hand [{string.Join(" ", deck.Hand)}], draw {deck.DrawPile.Count} discard {deck.DiscardPile.Count}, enemies [{Enemies(game)}], packets [{Packets(game)}]";
+    }
+
+    private static string Packets(FinalProject game)
+    {
+        List<string> cells = new();
+        foreach (NeoWorld world in game.WorldManager.LoadedWorlds)
+        {
+            GridComponent grid = world.FindComponent<GridComponent>();
+            RecoverySpawnerComponent spawner = world.FindComponent<RecoverySpawnerComponent>();
+            if (grid is null || spawner is null) continue;
+            foreach (NeoObject packet in spawner.Packets())
+            {
+                Point cell = grid.WorldToCell(packet.Transform.Position);
+                cells.Add($"({cell.X},{cell.Y})");
+            }
+        }
+        return string.Join(" ", cells);
+    }
+
+    // "Slime 20 (5,3) chase" for every living enemy on the floor
+    private static string Enemies(FinalProject game)
+    {
+        List<string> lines = new();
+        foreach (NeoWorld world in game.WorldManager.LoadedWorlds)
+        {
+            foreach (EnemyComponent enemy in world.FindComponents<EnemyComponent>())
+            {
+                if (!enemy.IsAlive) continue;
+                string state = enemy.Brain is SlimeBrainComponent slime ? " " + slime.State : "";
+                lines.Add($"{enemy.Kind} {enemy.Health.Hp} ({enemy.Body.Cell.X},{enemy.Body.Cell.Y}){state}");
+            }
+        }
+        return string.Join(", ", lines);
     }
 
     // called from OnDrawUI: the world and canvases are in the back buffer by then

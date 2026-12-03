@@ -1,4 +1,8 @@
 using System.Collections.Generic;
+using System.Linq;
+using FinalTermProject.Content.Scripts.Combat;
+using FinalTermProject.Content.Scripts.Common;
+using FinalTermProject.Content.Scripts.Effects;
 using FinalTermProject.Content.Scripts.Grid;
 using Microsoft.Xna.Framework;
 
@@ -12,32 +16,44 @@ public sealed record DamageEffect(int Amount, CardArea Area = CardArea.Front, in
 
     public void Apply(CardContext ctx)
     {
-        foreach (GridBodyComponent target in Targets(ctx))
+        VfxComponent vfx = VfxComponent.Of(ctx.Player.ParentWorld);
+        foreach (Point cell in Cells(ctx)) vfx?.Mark(ctx.Grid.CellToWorld(cell), "cross", Palette.Red);
+        ctx.Player.Anim.Punch(0.5f);
+
+        foreach (GridBodyComponent target in Targets(ctx).ToList())
         {
-            // note to self: phase 5 gives enemies a HealthComponent, this is where it gets hit
-            _ = target;
+            if (target.ParentObject.TryGetComponent(out HealthComponent health))
+                health.Damage(Amount);
         }
     }
 
-    public IEnumerable<GridBodyComponent> Targets(CardContext ctx)
+    public IEnumerable<Point> Cells(CardContext ctx)
     {
         Point from = ctx.Player.Body.Cell;
 
         if (Area == CardArea.Around)
         {
             foreach (Point side in Sides)
-                if (ctx.Grid.GetOccupant(from + side) is { } body) yield return body;
+            {
+                if (!ctx.Grid.IsBlocked(from + side)) 
+                    yield return from + side;
+            }
             yield break;
         }
 
         for (int i = 1; i <= Range; i++)
         {
             Point cell = from + new Point(ctx.Direction.X * i, ctx.Direction.Y * i);
-            if (ctx.Grid.IsBlocked(cell)) yield break;
-            if (ctx.Grid.GetOccupant(cell) is not { } body) continue;
-
-            yield return body;
-            if (Area == CardArea.Line) yield break;
+            if (ctx.Grid.IsBlocked(cell)) 
+                yield break;
+            
+            yield return cell;
+            if (Area == CardArea.Line && ctx.Grid.GetOccupant(cell) is not null) 
+                yield break;
         }
     }
+
+    public IEnumerable<GridBodyComponent> Targets(CardContext ctx) => Cells(ctx)
+        .Select(cell => ctx.Grid.GetOccupant(cell))
+        .Where(body => body is not null);
 }

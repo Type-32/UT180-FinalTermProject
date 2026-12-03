@@ -9,6 +9,7 @@ public class RunGameMan : NeoSingleton<RunGameMan>
     public const int StartingEnergy = 7;
     public const int ReshuffleEnergyCost = 1;
     public const int ReshuffleHpCost = 5;
+    public const int EnergyPerTurn = 1;
 
     public Action OnChanged = () => { };
 
@@ -46,6 +47,13 @@ public class RunGameMan : NeoSingleton<RunGameMan>
     {
         Hp = Math.Max(0, Hp - amount);
         OnChanged?.Invoke();
+    }
+    
+    public void TakeHit(int amount)
+    {
+        int blocked = Math.Min(Block, amount);
+        Block -= blocked;
+        LoseHp(amount - blocked);
     }
 
     public void AddBlock(int amount)

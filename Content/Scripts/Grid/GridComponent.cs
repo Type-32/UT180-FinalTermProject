@@ -37,18 +37,24 @@ public class GridComponent : NeoComponent
         }
         Size = new Point(cols, rows);
 
-        foreach (NeoObject obj in created)
-        {
-            Point cell = WorldToCell(obj.Transform.Position);
-            if (obj.Tags.Contains(SolidTag)) _blocked.Add(cell);
+        foreach (NeoObject obj in created) Track(obj);
+    }
 
-            if (obj.TryGetComponent(out CellEventComponent cellEvent))
-            {
-                if (!_events.TryGetValue(cell, out List<CellEventComponent> list)) _events[cell] = list = new();
-                list.Add(cellEvent);
-            }
+    // reads an object's rules into the grid
+    public void Track(NeoObject obj)
+    {
+        Point cell = WorldToCell(obj.Transform.Position);
+        if (obj.Tags.Contains(SolidTag)) _blocked.Add(cell);
+
+        if (obj.TryGetComponent(out CellEventComponent cellEvent))
+        {
+            if (!_events.TryGetValue(cell, out List<CellEventComponent> list)) _events[cell] = list = new();
+            list.Add(cellEvent);
         }
     }
+
+    // true if a live cell event (exit, recovery packet...) sits on this cell
+    public bool HasCellEvent(Point cell) => _events.TryGetValue(cell, out List<CellEventComponent> list) && list.Exists(e => e.IsAttached);
 
     public Vector2 CellToWorld(Point cell) => Origin + new Vector2(cell.X * CellSize.X, cell.Y * CellSize.Y);
 
@@ -97,6 +103,64 @@ public class GridComponent : NeoComponent
 
         if (body.ParentObject.HasComponent<PlayerComponent>()) RunEvents(to, body.ParentObject);
         return true;
+    }
+
+    private static readonly Point[] Sides = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
+
+    // shortest walk from `from` to `goal` (breadth first, 4 directions), or null if it's longer than maxLength or there isn't one.
+    // the path leaves out `from` and ends on `goal`; goal may be occupied (it's usually the player), every other cell must be free
+    public List<Point> FindPath(Point from, Point goal, int maxLength)
+    {
+        if (from == goal) return new List<Point>();
+
+        Dictionary<Point, Point> cameFrom = new() { [from] = from };
+        Queue<(Point Cell, int Length)> open = new();
+        open.Enqueue((from, 0));
+
+        while (open.TryDequeue(out (Point Cell, int Length) next))
+        {
+            if (next.Length >= maxLength) continue;
+
+            foreach (Point side in Sides)
+            {
+                Point cell = next.Cell + side;
+                if (cameFrom.ContainsKey(cell)) continue;
+                if (cell != goal && !CanEnter(cell)) continue;
+
+                cameFrom[cell] = next.Cell;
+                if (cell == goal) return Unwind(cameFrom, from, goal);
+                open.Enqueue((cell, next.Length + 1));
+            }
+        }
+        return null;
+    }
+
+    // walking distance to every cell reachable from `from` within maxSteps (free cells only, `from` itself is 0)
+    public Dictionary<Point, int> ReachableCells(Point from, int maxSteps)
+    {
+        Dictionary<Point, int> distance = new() { [from] = 0 };
+        Queue<Point> open = new();
+        open.Enqueue(from);
+        while (open.TryDequeue(out Point cell))
+        {
+            if (distance[cell] >= maxSteps) continue;
+            foreach (Point side in Sides)
+            {
+                Point next = cell + side;
+                if (distance.ContainsKey(next) || !CanEnter(next)) continue;
+                distance[next] = distance[cell] + 1;
+                open.Enqueue(next);
+            }
+        }
+        return distance;
+    }
+
+    private static List<Point> Unwind(Dictionary<Point, Point> cameFrom, Point from, Point goal)
+    {
+        List<Point> path = new();
+        for (Point cell = goal; cell != from; cell = cameFrom[cell]) path.Add(cell);
+        path.Reverse();
+        return path;
     }
 
     public bool HasLineOfSight(Point a, Point b)

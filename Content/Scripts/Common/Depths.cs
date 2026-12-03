@@ -10,6 +10,7 @@ public static class Depths
     public const float MaxZoom = 4f;
 
     public const float Floor = 0.20f;
+    public const float FloorOverlay = 0.18f;
     public const float Decor = 0.16f;
     public const float Wall = 0.12f;
     public const float Item = 0.08f;

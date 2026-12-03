@@ -56,7 +56,7 @@ Anything marked **ASSUMED** is a default I picked for an open design question. C
 | Palette | Catppuccin **Frappé**, because that's what the sprites use (section 1a). One static `Palette` class with the Frappé colors as `Color` fields; UI and code use only these |
 | Hand size | 6, taken from the concept mockups. One constant in `DeckGameMan` |
 | Deck flow | Draw pile, hand, discard pile. Ending the turn discards the hand and draws a new one. When the draw pile is short, the discard pile is shuffled back in |
-| Energy | **ASSUMED** max 7 (the concept HUD shows 7). Cards cost 0 to 3. Carries over between floors and refills only at a recovery tile, which is used up on the spot. Shown as the number inside the paw |
+| Energy | Max 7 (the concept HUD shows 7). Cards cost 0 to 3. Carries over between floors. +1 every End Turn, a recovery packet refills it, and a new packet spawns while you're at 3 or less and none are left. Shown as the number inside the paw |
 | Reshuffle cost | 1 energy. **ASSUMED** at 0 energy it costs 5 HP instead, so the player is never locked out |
 | Always able to move | **ASSUMED** the starter deck has several 0-cost `Step` cards (move 1 tile), so a hand almost always has a move |
 | Playing a card | Pick a card (click it, or keys 1 to 6), then aim it (WASD, arrows, or click a tile). Cards with no direction play on Enter or when picked again. Right click or Q cancels the pick. A card whose effects can't happen (Step into a wall) is refused with a shake, not wasted |
@@ -229,15 +229,24 @@ Check: moving only works through cards, the hand discards and redraws on End Tur
 5. HP at 0 after a card or an End Turn shows the game over screen.
 6. `DevScript` gained `--hp N` and `--energy N`.
 
-### Phase 5: Enemies and combat (Action 10, Enemy Health 5, Smart Enemy 5; total 60)
+### Phase 5: Enemies and combat (Action 10, Enemy Health 5, Smart Enemy 5; total 60) — built 2026-12-03, checked with `DevScript`; then reworked after the first playtest (see 5b)
 
-1. `HealthComponent`: HP, `Damage`, `OnDeath`, and a small HP label above the enemy.
-2. `EnemySpec(EnemyKind Kind)` adds an `EnemyComponent`, which in `OnAwake` adds its sprite, `HealthComponent`, `GridBodyComponent` and brain for its kind; prefabs `Slime` and `Spitter` in folder `Entities/Enemies`, placed as map objects.
-3. `SlimeBrainComponent` (on a `NeoStateMachine`: idle and chase) and `SpitterBrainComponent`, as in section 1.
-4. `TurnManagerComponent` runs the enemy turn: each living enemy acts in order with a short `NeoTimer` gap so the player can follow it, then the player gets a new hand.
-5. Attack cards damage enemies; enemy attacks take block first, then HP.
+1. `HealthComponent` (hp, `Damage`, `OnDamaged`, `OnDeath`, red flash). Its number is drawn by the threat overlay, under the enemy's feet.
+2. `EnemySpec(EnemyKind Kind)` adds an `EnemyComponent`, which adds its sprite (placeholder art), `HealthComponent`, `GridBodyComponent`, `SquashAnimComponent` and brain. Prefabs `Slime` and `Spitter` (folder `Entities/Enemies`) are placed with `l` and `p` in each floor's `things` layer.
+3. `SlimeBrainComponent`: a `NeoStateMachine` with idle and chase, ticked once per enemy turn. It notices you within 5 walking steps (breadth-first path, walls count), chases around corners, hits for 8 when next to you, and gives up past 8 steps. `SpitterBrainComponent`: never moves, spits 6 along open rows and columns within 4.
+4. `TurnManagerComponent.EndTurn` runs every enemy in order, with a 0.25 s `NeoTimer` pause after each one that does something. Input is locked meanwhile, and the hint says "Enemies are moving...".
+5. Attack cards damage enemies; enemy hits go through block first (`RunGameMan.TakeHit`).
 
-Check: both enemy types hurt the player and die after several hits; the slime stays still when far, chases when near, and stops again when the player gets away.
+### Phase 5b: Playtest fixes and game feel (2026-12-03)
+
+From the first playtest: energy ran dry too easily, it wasn't clear who would hit you or when, the spitter's job was unclear, the tiles were hard to read, and the game felt plain.
+1. Energy: +1 every End Turn (`RunGameMan.EnergyPerTurn`). `RecoverySpawnerComponent` drops a new recovery packet on a reachable cell 4 to 14 steps away whenever you're at 3 energy or less and none is left. Spawning goes through `PrefabSpawner`, which builds a one-object map, because 0.4.5 has no public prefab spawn.
+2. `ThreatOverlayComponent`: every cell an enemy would hit if you ended your turn there is tinted red (spitter lanes, slime neighbours), with a pulsing red under you. Each enemy shows its hp, plus a sword and damage when it would hit you now. A flag bobs over the exit. The HUD shows "-N next turn" after block, and pulses the slice of the HP bar you'd lose.
+3. `IndicatorComponent`: off-screen chevrons with flag and paw icons pointing at the exit and the nearest packet.
+4. Tiles use the user's shaded ground and wall art, tinted from the palette.
+5. `SquashAnimComponent`: procedural squash and stretch with a breathing wobble, a hop while stepping, and squishes when hit, attacking or landing, with feet kept planted by moving the sprite anchor. Used by slimes, spitters and the kitty.
+6. `VfxComponent` (NeoGameLib has no particles): bursts, dust, rising icons, cell marks, floating text and projectiles, drawn through `OverlayFeature`, a render feature on an invisible 1 px sprite. Hooked to hits, kills, steps, heals, block, self-damage, energy, packets and spits, plus a camera shake when you're hurt.
+7. `DevScript` gained `Z` (empty energy), `--at X,Y` and `--settle N`.
 
 ### Phase 6: Gold economy (Loot 5, Collectibles counter 5, Shop 10; total 80)
 

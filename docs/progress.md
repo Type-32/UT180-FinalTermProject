@@ -39,3 +39,11 @@ Raw notes per phase, to be rewritten into the final progress document (at least 
 - The recovery tile needed no new system: it's a prefab whose `CellEventSpec` runs a new `RecoverAction` and then the library's own `DestroyAction`.
 - The card descriptions were too small to read at 1 screen pixel per font pixel, so they now draw at the same size as the card names.
 - Problem hit: once the player died the floor was gone, and the dev driver waited forever for it to come back instead of taking its screenshot.
+
+## Phase 5: Enemies, and the first playtest (2026-12-03)
+
+- Two enemies, built from data like everything else: a prefab with an `EnemySpec` saying which kind, and the enemy adds its own sprite, health, grid body and brain. The slime runs on a state machine (idle, then chase once you're within 5 walking steps), finds its way around walls with a breadth-first search, and hits when next to you. The spitter never moves and spits down open rows and columns. After you end your turn, each enemy acts in order with a short pause so you can follow what happened.
+- Playing it showed the problems a screenshot never would: energy ran out and left you stuck, you couldn't tell who was about to hit you, the spitter's job was a mystery, the tiles blurred together and the whole thing felt flat.
+- What changed: +1 energy per turn, and a new energy packet appears when you're low and none are left. Red tiles show exactly where enemies will hit if you end your turn there, a sword over an enemy shows it's about to hit you and for how much, and the HUD shows what the next turn will cost. Arrows at the screen edge point to the exit and the nearest packet. The tiles use the new shaded art.
+- Game feel: the engine had no particle system, so I wrote a small one that draws through a render feature hung off an invisible sprite. Hits spark and pop a number, kills splat in the enemy's colour, steps kick up dust, heals and block float icons, the spitter's spit flies across, and the camera shakes when you're hurt. The slime, the spitter and the kitty all squash and stretch in code: they breathe, hop when they move and squish when hit, with no animation frames needed.
+- Lesson: testing from a script proves the rules work, not that the game is fun or readable. A real playtest found more in five minutes than every scripted check had.

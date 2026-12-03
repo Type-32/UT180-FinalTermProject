@@ -183,7 +183,7 @@ public class HandComponent : NeoComponent
         foreach (CardElement card in _drawOrder) _cardLayer.Children.Add(card);
     }
 
-    private string Hint() => Turn.SelectedCard switch
+    private string Hint() => Turn.EnemiesActing ? "Enemies are moving..." : Turn.SelectedCard switch
     {
         null => "1-6 or click: pick a card    E: end turn",
         { Aim: CardAim.Direction } => "WASD or click a tile: aim    Q: put back",
