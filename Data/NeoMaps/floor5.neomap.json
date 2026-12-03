@@ -48,11 +48,13 @@
         "S": "Spawn",
         "E": "Exit",
         " ": null,
-        "R": "Recovery"
+        "R": "Recovery",
+        "l": "Slime",
+        "p": "Spitter"
       },
       "rows": [
         "",
-        "",
+        "          p       p",
         "",
         "             E",
         "",
@@ -61,8 +63,8 @@
         "",
         "  R                      R",
         "",
-        "",
-        "",
+        "  l                      l",
+        "             l",
         "",
         "",
         "",

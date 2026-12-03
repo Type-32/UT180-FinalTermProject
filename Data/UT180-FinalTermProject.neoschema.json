@@ -7,6 +7,7 @@
     "BoxColliderSpec",
     "CameraSpec",
     "CellEventSpec",
+    "EnemySpec",
     "SpriteColliderSpec",
     "SpriteSpec",
     "TextSpec",
@@ -235,6 +236,22 @@
             "type"
           ]
         }
+      ]
+    },
+    "spec:EnemySpec": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "slime",
+            "spitter"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind"
       ]
     },
     "spec:SpriteColliderSpec": {
@@ -962,6 +979,21 @@
               },
               "required": [
                 "type"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "EnemySpec"
+                },
+                "properties": {
+                  "$ref": "#/$defs/spec:EnemySpec"
+                }
+              },
+              "required": [
+                "type",
+                "properties"
               ]
             },
             {
