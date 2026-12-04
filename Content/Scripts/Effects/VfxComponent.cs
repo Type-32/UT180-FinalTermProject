@@ -40,7 +40,7 @@ public class VfxComponent : NeoComponent
             Shape = NeoEmissionShape.Box(new Vector2(30, 12), Up, 0.6f),
             Speed = (45f, 70f), Drag = 1f, Lifetime = (0.8f, 1f),
             ColorOverLifetime = FadeOut(color)
-        }, texture: OverlayFeature.Icon(icon));
+        }, texture: Icon(icon));
         Fire(emitter, at, count);
     }
 
@@ -51,7 +51,7 @@ public class VfxComponent : NeoComponent
             Speed = 0f, StartSize = scale, Lifetime = life,
             SizeOverLifetime = NeoCurve.Of(0.6f, 1.1f, 1f, 1f), // pops a little past full size, then settles
             ColorOverLifetime = FadeOut(color)
-        }, texture: OverlayFeature.Icon(icon));
+        }, texture: Icon(icon));
         Fire(emitter, at, 1);
     }
 
@@ -106,6 +106,8 @@ public class VfxComponent : NeoComponent
     }, font: ScreenUi.MonoFont);
 
     // full colour for the first half, then fades to nothing
+    private Texture2D Icon(string name) => Assets.Load<Texture2D>($"Sprites/{name}");
+
     private static NeoGradient FadeOut(Color color) =>
         NeoGradient.Of(color, color, new NeoColor(color.R, color.G, color.B, 0));
 
