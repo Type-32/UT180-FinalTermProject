@@ -8,6 +8,7 @@
     "CameraSpec",
     "CellEventSpec",
     "EnemySpec",
+    "ParticleSpec",
     "SpriteColliderSpec",
     "SpriteSpec",
     "TextSpec",
@@ -254,6 +255,561 @@
         "kind"
       ]
     },
+    "spec:ParticleSpec": {
+      "type": "object",
+      "properties": {
+        "texture": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-neo-asset": "Texture2D"
+        },
+        "font": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-neo-asset": "SpriteFont"
+        },
+        "depth": {
+          "type": "number",
+          "default": 0
+        },
+        "order": {
+          "type": "integer",
+          "default": 0
+        },
+        "layer": {
+          "type": "integer",
+          "default": 1
+        },
+        "tint": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NeoGameLib.NeoMapping.DurableSpecifications.NeoColor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duration": {
+          "type": "number",
+          "default": 1
+        },
+        "loop": {
+          "type": "boolean",
+          "default": true
+        },
+        "playOnAwake": {
+          "type": "boolean",
+          "default": true
+        },
+        "startDelay": {
+          "type": "number",
+          "default": 0
+        },
+        "rate": {
+          "type": "number",
+          "default": 10
+        },
+        "bursts": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/NeoGameLib.NeoRendering.Particles.NeoParticleBurst"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxParticles": {
+          "type": "integer",
+          "default": 500
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "destroyOnFinish": {
+          "type": "boolean",
+          "default": false
+        },
+        "simulationSpeed": {
+          "type": "number",
+          "default": 1
+        },
+        "space": {
+          "type": "string",
+          "enum": [
+            "world",
+            "local"
+          ],
+          "default": "world"
+        },
+        "shape": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NeoGameLib.NeoRendering.Particles.NeoEmissionShape"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": {
+            "kind": "point",
+            "radius": 0,
+            "size": {
+              "x": 0,
+              "y": 0
+            },
+            "edge": false,
+            "direction": -1.5707964,
+            "spread": 6.2831855
+          }
+        },
+        "lifetime": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NeoGameLib.NeoRendering.Particles.NeoRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": {
+            "min": 1,
+            "max": null
+          }
+        },
+        "speed": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NeoGameLib.NeoRendering.Particles.NeoRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": {
+            "min": 50,
+            "max": null
+          }
+        },
+        "startSize": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NeoGameLib.NeoRendering.Particles.NeoRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": {
+            "min": 1,
+            "max": null
+          }
+        },
+        "startRotation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NeoGameLib.NeoRendering.Particles.NeoRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": {
+            "min": 0,
+            "max": null
+          }
+        },
+        "angularVelocity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NeoGameLib.NeoRendering.Particles.NeoRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": {
+            "min": 0,
+            "max": null
+          }
+        },
+        "gravity": {
+          "$ref": "#/$defs/Microsoft.Xna.Framework.Vector2",
+          "default": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "drag": {
+          "type": "number",
+          "default": 0
+        },
+        "alignToVelocity": {
+          "type": "boolean",
+          "default": false
+        },
+        "colorOverLifetime": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NeoGameLib.NeoRendering.Particles.NeoGradient"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sizeOverLifetime": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NeoGameLib.NeoRendering.Particles.NeoCurve"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "speedOverLifetime": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NeoGameLib.NeoRendering.Particles.NeoCurve"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "frames": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NeoGameLib.NeoRendering.Particles.NeoParticleFrames"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "texts": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "blend": {
+          "type": "string",
+          "enum": [
+            "alpha",
+            "additive"
+          ],
+          "default": "alpha"
+        }
+      },
+      "additionalProperties": false
+    },
+    "NeoGameLib.NeoMapping.DurableSpecifications.NeoColor": {
+      "type": "object",
+      "properties": {
+        "r": {
+          "type": "integer"
+        },
+        "g": {
+          "type": "integer"
+        },
+        "b": {
+          "type": "integer"
+        },
+        "a": {
+          "type": "integer",
+          "default": 255
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "r",
+        "g",
+        "b"
+      ]
+    },
+    "NeoGameLib.NeoRendering.Particles.NeoParticleBurst": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NeoGameLib.NeoRendering.Particles.NeoRange"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "time": {
+          "type": "number",
+          "default": 0
+        },
+        "cycles": {
+          "type": "integer",
+          "default": 1
+        },
+        "interval": {
+          "type": "number",
+          "default": 0.1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "count"
+      ]
+    },
+    "NeoGameLib.NeoRendering.Particles.NeoRange": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "min"
+      ]
+    },
+    "NeoGameLib.NeoRendering.Particles.NeoEmissionShape": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "point",
+            "circle",
+            "box"
+          ],
+          "default": "point"
+        },
+        "radius": {
+          "type": "number",
+          "default": 0
+        },
+        "size": {
+          "$ref": "#/$defs/Microsoft.Xna.Framework.Vector2",
+          "default": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "edge": {
+          "type": "boolean",
+          "default": false
+        },
+        "direction": {
+          "type": "number",
+          "default": -1.5707964
+        },
+        "spread": {
+          "type": "number",
+          "default": 6.2831855
+        }
+      },
+      "additionalProperties": false
+    },
+    "NeoGameLib.NeoRendering.Particles.NeoGradient": {
+      "type": "object",
+      "properties": {
+        "stops": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/NeoGameLib.NeoRendering.Particles.NeoGradientStop"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "NeoGameLib.NeoRendering.Particles.NeoGradientStop": {
+      "type": "object",
+      "properties": {
+        "time": {
+          "type": "number"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NeoGameLib.NeoMapping.DurableSpecifications.NeoColor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "time",
+        "color"
+      ]
+    },
+    "NeoGameLib.NeoRendering.Particles.NeoCurve": {
+      "type": "object",
+      "properties": {
+        "keys": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/NeoGameLib.NeoRendering.Particles.NeoCurveKey"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "NeoGameLib.NeoRendering.Particles.NeoCurveKey": {
+      "type": "object",
+      "properties": {
+        "time": {
+          "type": "number"
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "time",
+        "value"
+      ]
+    },
+    "NeoGameLib.NeoRendering.Particles.NeoParticleFrames": {
+      "type": "object",
+      "properties": {
+        "frames": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/NeoGameLib.NeoMapping.DurableSpecifications.TileRect"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "single",
+            "random",
+            "overLifetime",
+            "animate"
+          ],
+          "default": "single"
+        },
+        "frameDuration": {
+          "type": "number",
+          "default": 0.1
+        }
+      },
+      "additionalProperties": false
+    },
+    "NeoGameLib.NeoMapping.DurableSpecifications.TileRect": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer",
+          "default": 0
+        },
+        "y": {
+          "type": "integer",
+          "default": 0
+        },
+        "width": {
+          "type": "integer",
+          "default": 0
+        },
+        "height": {
+          "type": "integer",
+          "default": 0
+        }
+      },
+      "additionalProperties": false
+    },
     "spec:SpriteColliderSpec": {
       "type": "object",
       "properties": {},
@@ -319,52 +875,6 @@
       "additionalProperties": false,
       "required": [
         "texture"
-      ]
-    },
-    "NeoGameLib.NeoMapping.DurableSpecifications.TileRect": {
-      "type": "object",
-      "properties": {
-        "x": {
-          "type": "integer",
-          "default": 0
-        },
-        "y": {
-          "type": "integer",
-          "default": 0
-        },
-        "width": {
-          "type": "integer",
-          "default": 0
-        },
-        "height": {
-          "type": "integer",
-          "default": 0
-        }
-      },
-      "additionalProperties": false
-    },
-    "NeoGameLib.NeoMapping.DurableSpecifications.NeoColor": {
-      "type": "object",
-      "properties": {
-        "r": {
-          "type": "integer"
-        },
-        "g": {
-          "type": "integer"
-        },
-        "b": {
-          "type": "integer"
-        },
-        "a": {
-          "type": "integer",
-          "default": 255
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "r",
-        "g",
-        "b"
       ]
     },
     "spec:TextSpec": {
@@ -994,6 +1504,20 @@
               "required": [
                 "type",
                 "properties"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "ParticleSpec"
+                },
+                "properties": {
+                  "$ref": "#/$defs/spec:ParticleSpec"
+                }
+              },
+              "required": [
+                "type"
               ]
             },
             {

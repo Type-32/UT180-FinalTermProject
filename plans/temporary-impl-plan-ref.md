@@ -245,7 +245,7 @@ From the first playtest: energy ran dry too easily, it wasn't clear who would hi
 3. `IndicatorComponent`: off-screen chevrons with flag and paw icons pointing at the exit and the nearest packet.
 4. Tiles use the user's shaded ground and wall art, tinted from the palette.
 5. `SquashAnimComponent`: procedural squash and stretch with a breathing wobble, a hop while stepping, and squishes when hit, attacking or landing, with feet kept planted by moving the sprite anchor. Used by slimes, spitters and the kitty.
-6. `VfxComponent` (NeoGameLib has no particles): bursts, dust, rising icons, cell marks, floating text and projectiles, drawn through `OverlayFeature`, a render feature on an invisible 1 px sprite. Hooked to hits, kills, steps, heals, block, self-damage, energy, packets and spits, plus a camera shake when you're hurt.
+6. `VfxComponent`: bursts, dust, rising icons, cell marks, floating text and projectiles. It runs on NeoGameLib 0.4.6's `NeoParticleEmitter`: one world-space emitter per kind of effect and colour, moved to the spot and fired. Floating numbers are text particles. The danger tiles, enemy labels and exit flag are ordinary sprite and text renderers that `ThreatOverlayComponent` owns and moves every frame; `OutlinedTextComponent` gives world text a 1 px dark outline. The first hand-written particle system and its draw hook (`OverlayFeature`) were deleted. Hooked to hits, kills, steps, heals, block, self-damage, energy, packets and spits, plus a camera shake when you're hurt.
 7. `DevScript` gained `Z` (empty energy), `--at X,Y` and `--settle N`.
 
 ### Phase 6: Gold economy (Loot 5, Collectibles counter 5, Shop 10; total 80)
