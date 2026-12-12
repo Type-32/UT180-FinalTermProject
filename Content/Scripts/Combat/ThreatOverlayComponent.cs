@@ -98,7 +98,7 @@ public class ThreatOverlayComponent : NeoComponent
         
         if (Player.IsAttached)
         {
-            Vector2 size = Player.Body.Grid.CellSize.ToVector2() - new Vector2(TileInset * 2);
+            Vector2 size = Player.Body.Grid.Layout.CellSize.ToVector2() - new Vector2(TileInset * 2);
             foreach (Point cell in _danger)
             {
                 if (used == _tiles.Count)

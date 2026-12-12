@@ -4,10 +4,10 @@ using FinalTermProject.Content.Scripts.Cards;
 using FinalTermProject.Content.Scripts.Combat;
 using FinalTermProject.Content.Scripts.Common;
 using FinalTermProject.Content.Scripts.Effects;
-using FinalTermProject.Content.Scripts.Grid;
 using FinalTermProject.Content.Scripts.Player;
 using FinalTermProject.Content.Scripts.UI;
 using NeoGameLib.NeoGO;
+using NeoGameLib.NeoGrid;
 using NeoGameLib.NeoMapping.DurableMap;
 
 namespace FinalTermProject.Content.Scripts.Levels;
@@ -18,7 +18,7 @@ public class LevelManagerComponent : NeoComponent
     public const string SpawnTag = "spawn";
 
 
-    public GridComponent Grid { get; private set; }
+    public NeoGridComponent Grid { get; private set; }
     public PlayerComponent Player { get; private set; }
     public CameraFollowComponent Camera { get; private set; }
     public TurnManagerComponent Turn { get; private set; }
@@ -35,8 +35,12 @@ public class LevelManagerComponent : NeoComponent
         NeoMap map = NeoMap.Load(_floor);
         List<NeoObject> created = map.Build(ParentWorld);
 
-        Grid = ParentObject.AddComponent<GridComponent>();
-        Grid.Build(map, created);
+        Grid = NeoGridComponent.FromMap(ParentWorld, map, created);
+        Grid.OnEntered += (body, _, to) =>
+        {
+            if (body.ParentObject.HasComponent<PlayerComponent>()) 
+                CellEventComponent.Fire(Grid, to, body.ParentObject);
+        };
 
         NeoObject spawn = created.Find(o => o.Tags.Contains(SpawnTag))
             ?? throw new InvalidOperationException($"map '{_floor}' has no cell tagged '{SpawnTag}'");

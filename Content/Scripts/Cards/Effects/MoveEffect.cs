@@ -4,7 +4,7 @@ public sealed record MoveEffect(int Steps = 1) : ICardEffect
 {
     public bool NeedsDirection => true;
 
-    public bool CanPlay(CardContext ctx) => ctx.Grid.CanEnter(ctx.Player.Body.Cell + ctx.Direction);
+    public bool CanPlay(CardContext ctx) => ctx.Grid.CanEnter(ctx.Player.Body.Cell + ctx.Direction, ctx.Player.Body);
 
     public void Apply(CardContext ctx)
     {

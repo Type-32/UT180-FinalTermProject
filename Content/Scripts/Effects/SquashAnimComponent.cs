@@ -1,5 +1,5 @@
 using System;
-using FinalTermProject.Content.Scripts.Grid;
+using NeoGameLib.NeoGrid;
 using Microsoft.Xna.Framework;
 using NeoGameLib.NeoGO;
 using NeoGameLib.NeoRendering;
@@ -10,7 +10,7 @@ namespace FinalTermProject.Content.Scripts.Effects;
 public class SquashAnimComponent : NeoComponent
 {
     private NeoSpriteRenderer _sprite;
-    private GridBodyComponent _body;
+    private NeoGridBody _body;
     private float _time, _punch, _wasMoving;
 
     public float Breathe { get; init; } = 0.05f;
@@ -37,10 +37,10 @@ public class SquashAnimComponent : NeoComponent
 
         float moving = 0f;
         
-        if (_body is not null && _body.IsAttached)
+        if (_body is { IsAttached: true, Grid: { } grid })
         {
-            Vector2 left = _body.Grid.CellToWorld(_body.Cell) - ParentTransform.Position;
-            moving = Math.Clamp(left.Length() / _body.Grid.CellSize.X, 0f, 1f);
+            Vector2 left = grid.CellToWorld(_body.Cell) - ParentTransform.Position;
+            moving = Math.Clamp(left.Length() / grid.Layout.CellSize.X, 0f, 1f);
         }
         if (_wasMoving > 0.15f && moving <= 0.05f) Punch(0.6f); // landing
         

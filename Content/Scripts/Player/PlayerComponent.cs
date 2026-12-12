@@ -1,7 +1,7 @@
 using System;
 using FinalTermProject.Content.Scripts.Common;
 using FinalTermProject.Content.Scripts.Effects;
-using FinalTermProject.Content.Scripts.Grid;
+using NeoGameLib.NeoGrid;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using NeoGameLib.NeoGO;
@@ -16,12 +16,12 @@ public class PlayerComponent : NeoComponent
     private NeoSpriteRenderer _renderer;
     private float _flash;
 
-    public GridBodyComponent Body { get; private set; }
+    public NeoGridBody Body { get; private set; }
 
     public override void OnAwake()
     {
         _renderer = ParentObject.AddComponent(new NeoSpriteRenderer(RenderBus, Assets.Load<Texture2D>("Sprites/Characters/player_kitty_base")) { Depth = Depths.Actor });
-        Body = ParentObject.AddComponent<GridBodyComponent>();
+        Body = ParentObject.AddComponent<NeoGridBody>();
         Anim = ParentObject.AddComponent(new SquashAnimComponent { Breathe = 0.025f, BreatheSpeed = 2.5f, HopHeight = 10f });
     }
 

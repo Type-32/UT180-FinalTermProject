@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using FinalTermProject.Content.Scripts.Effects;
-using FinalTermProject.Content.Scripts.Grid;
+using NeoGameLib.NeoGrid;
 using FinalTermProject.Content.Scripts.Player;
 using Microsoft.Xna.Framework;
 using NeoGameLib.Common.StateMachine;
@@ -11,8 +11,6 @@ namespace FinalTermProject.Content.Scripts.Enemies;
 public class SlimeBrainComponent : EnemyBrainComponent
 {
     public const int GiveUpRange = 8;
-
-    private static readonly Point[] Sides = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
 
     private static readonly GameTime OneTurn = new();
 
@@ -35,12 +33,12 @@ public class SlimeBrainComponent : EnemyBrainComponent
     public override bool TakeTurn(PlayerComponent player)
     {
         Point target = player.Body.Cell;
-        _path = Enemy.Body.Grid.FindPath(Cell, target, GiveUpRange + 1);
+        _path = Enemy.Body.Grid.FindPath(Cell, target, GiveUpRange + 1, mover: Enemy.Body);
         _machine.Update(OneTurn);
 
         if (_machine.Current != _chase) 
             return false;
-        if (Distance(Cell, target) == 1)
+        if (NeoGridMath.StepDistance(Cell, target) == 1)
         {
             Hit(player);
             return true;
@@ -55,11 +53,11 @@ public class SlimeBrainComponent : EnemyBrainComponent
     // anything next to it becomes collateral
     public override IEnumerable<Point> DangerCells()
     {
-        GridComponent grid = Enemy.Body.Grid;
-        foreach (Point side in Sides)
+        NeoGridComponent grid = Enemy.Body.Grid;
+        foreach (Point side in NeoGridMath.Around(Cell))
         {
-            if (!grid.IsBlocked(Cell + side)) 
-                yield return Cell + side;
+            if (!grid.IsBlocked(side)) 
+                yield return side;
         }
     }
 }

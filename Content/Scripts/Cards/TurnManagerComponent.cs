@@ -5,12 +5,12 @@ using FinalTermProject.Content.Scripts.Common;
 using FinalTermProject.Content.Scripts.Effects;
 using FinalTermProject.Content.Scripts.Enemies;
 using FinalTermProject.Content.Scripts.GameManagers;
-using FinalTermProject.Content.Scripts.Grid;
 using FinalTermProject.Content.Scripts.Player;
 using FinalTermProject.Content.Scripts.UI;
 using Microsoft.Xna.Framework;
 using NeoGameLib.Common;
 using NeoGameLib.NeoGO;
+using NeoGameLib.NeoGrid;
 using NeoGameLib.NeoInput;
 
 namespace FinalTermProject.Content.Scripts.Cards;
@@ -23,7 +23,7 @@ public class TurnManagerComponent : NeoComponent
     private const float EnemyGap = 0.25f; // pause after each enemy that does something to allow players to follow what had happened
 
     private readonly PlayerComponent _player;
-    private readonly GridComponent _grid;
+    private readonly NeoGridComponent _grid;
     private readonly Queue<EnemyComponent> _enemiesToAct = new();
     private NeoTimer _enemyTimer;
 
@@ -34,7 +34,7 @@ public class TurnManagerComponent : NeoComponent
     public CardDef SelectedCard => (Selected is { } i) ? Deck.Hand[i] : null;
     private static DeckGameMan Deck => DeckGameMan.Singleton;
 
-    public TurnManagerComponent(PlayerComponent player, GridComponent grid) : base()
+    public TurnManagerComponent(PlayerComponent player, NeoGridComponent grid) : base()
     {
         _player = player;
         _grid = grid;
@@ -116,11 +116,7 @@ public class TurnManagerComponent : NeoComponent
     // up/down/left/right
     private Point DirectionTowards(Vector2 world)
     {
-        Point offset = _grid.WorldToCell(world) - _player.Body.Cell;
-        if (offset == Point.Zero) return Point.Zero;
-        return Math.Abs(offset.X) >= Math.Abs(offset.Y)
-            ? new Point(Math.Sign(offset.X), 0)
-            : new Point(0, Math.Sign(offset.Y));
+        return NeoGridMath.StepTowards(_player.Body.Cell, _grid.WorldToCell(world));
     }
 
     // picking the selected card again plays it IF it doesn't need aiming or puts it back IF it does need aiming

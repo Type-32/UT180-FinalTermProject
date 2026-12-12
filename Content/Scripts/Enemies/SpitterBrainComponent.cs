@@ -2,13 +2,12 @@ using System;
 using System.Collections.Generic;
 using FinalTermProject.Content.Scripts.Common;
 using FinalTermProject.Content.Scripts.Effects;
-using FinalTermProject.Content.Scripts.Grid;
+using NeoGameLib.NeoGrid;
 using FinalTermProject.Content.Scripts.Player;
 using Microsoft.Xna.Framework;
 
 namespace FinalTermProject.Content.Scripts.Enemies;
 
-// stationary. spits at you when you're in its row or column within Range
 public class SpitterBrainComponent : EnemyBrainComponent
 {
     public override bool TakeTurn(PlayerComponent player)
@@ -22,18 +21,13 @@ public class SpitterBrainComponent : EnemyBrainComponent
         return true;
     }
 
-    private static readonly Point[] Sides = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
-
-    // its four lanes, out to Range, each stopping at a wall or at anyone in the way
     public override IEnumerable<Point> DangerCells()
     {
-        GridComponent grid = Enemy.Body.Grid;
-        foreach (Point side in Sides)
+        NeoGridComponent grid = Enemy.Body.Grid;
+        foreach (Point side in NeoGridMath.Four)
         {
-            for (int i = 1; i <= Enemy.Stat.Range; i++)
+            foreach (Point cell in NeoGridMath.Line(Cell, side, Enemy.Stat.Range))
             {
-                Point cell = Cell + new Point(side.X * i, side.Y * i);
-                
                 if (grid.IsBlocked(cell)) break;
                 if (grid.GetOccupant(cell) is { } body && !body.ParentObject.HasComponent<PlayerComponent>()) break;
                 
@@ -44,17 +38,11 @@ public class SpitterBrainComponent : EnemyBrainComponent
 
     public bool CanSee(Point target)
     {
-        if (target.X != Cell.X && target.Y != Cell.Y) return false;
-        if (Distance(Cell, target) > Enemy.Stat.Range) return false;
+        if (!NeoGridMath.IsStraight(Cell, target)) return false;
+        if (NeoGridMath.StepDistance(Cell, target) > Enemy.Stat.Range) return false;
 
-        GridComponent grid = Enemy.Body.Grid;
-        Point step = new(Math.Sign(target.X - Cell.X), Math.Sign(target.Y - Cell.Y));
-        
-        for (Point cell = Cell + step; cell != target; cell += step)
-        {
-            if (grid.IsBlocked(cell) || grid.GetOccupant(cell) is not null) 
-                return false;
-        }
-        return true;
+        // walls and anyone standing in between both block the spit
+        NeoGridComponent grid = Enemy.Body.Grid;
+        return NeoGridSearch.LineOfSight(Cell, target, cell => !grid.IsBlocked(cell) && grid.GetOccupant(cell) is null);
     }
 }
