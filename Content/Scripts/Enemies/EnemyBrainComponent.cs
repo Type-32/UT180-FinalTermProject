@@ -5,6 +5,7 @@ using FinalTermProject.Content.Scripts.GameManagers;
 using FinalTermProject.Content.Scripts.Player;
 using Microsoft.Xna.Framework;
 using NeoGameLib.NeoGO;
+using NeoGameLib.NeoGrid;
 
 namespace FinalTermProject.Content.Scripts.Enemies;
 
@@ -31,12 +32,10 @@ public abstract class EnemyBrainComponent : NeoComponent
         return 0;
     }
 
-    protected static int Distance(Point a, Point b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
-
     protected void Hit(PlayerComponent player)
     {
-        RunGameMan.Singleton.TakeHit(Enemy.Stat.Damage);
         int blocked = Math.Min(RunGameMan.Singleton.Block, Enemy.Stat.Damage);
+        RunGameMan.Singleton.TakeHit(Enemy.Stat.Damage);
         player.Hurt(Enemy.Stat.Damage - blocked, blocked);
         ParentObject.GetComponent<SquashAnimComponent>()?.Punch(0.8f);
     }

@@ -5,12 +5,12 @@ using System.Linq;
 using FinalTermProject.Content.Scripts.Cards;
 using FinalTermProject.Content.Scripts.Enemies;
 using FinalTermProject.Content.Scripts.GameManagers;
-using FinalTermProject.Content.Scripts.Grid;
 using FinalTermProject.Content.Scripts.Levels;
 using FinalTermProject.Content.Scripts.Player;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using NeoGameLib.NeoGO;
+using NeoGameLib.NeoGrid;
 
 namespace FinalTermProject.Content.Scripts.Common;
 
@@ -179,7 +179,7 @@ public static class DevScript
         List<string> cells = new();
         foreach (NeoWorld world in game.WorldManager.LoadedWorlds)
         {
-            GridComponent grid = world.FindComponent<GridComponent>();
+            NeoGridComponent grid = NeoGridComponent.Of(world);
             RecoverySpawnerComponent spawner = world.FindComponent<RecoverySpawnerComponent>();
             if (grid is null || spawner is null) continue;
             foreach (NeoObject packet in spawner.Packets())

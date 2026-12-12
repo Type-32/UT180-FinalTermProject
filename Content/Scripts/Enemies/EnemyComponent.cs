@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using FinalTermProject.Content.Scripts.Combat;
 using FinalTermProject.Content.Scripts.Common;
 using FinalTermProject.Content.Scripts.Effects;
-using FinalTermProject.Content.Scripts.Grid;
+using NeoGameLib.NeoGrid;
 using FinalTermProject.Content.Scripts.Player;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -25,7 +25,7 @@ public class EnemyComponent : NeoComponent
     public EnemyKind Kind { get; }
     public Stats Stat => KindStats[Kind];
 
-    public GridBodyComponent Body { get; private set; }
+    public NeoGridBody Body { get; private set; }
     public HealthComponent Health { get; private set; }
     public EnemyBrainComponent Brain { get; private set; }
     public SquashAnimComponent Anim { get; private set; }
@@ -40,7 +40,7 @@ public class EnemyComponent : NeoComponent
     public override void OnAwake()
     {
         ParentObject.AddComponent(new NeoSpriteRenderer(RenderBus, Assets.Load<Texture2D>(Stat.Texture)) { Depth = Depths.Actor });
-        Body = ParentObject.AddComponent<GridBodyComponent>();
+        Body = ParentObject.AddComponent<NeoGridBody>();
         Health = ParentObject.AddComponent(new HealthComponent(Stat.Hp) { OnDeath = Die, OnDamaged = _ => Anim.Punch() });
         
         Anim = ParentObject.AddComponent(Kind == EnemyKind.Slime

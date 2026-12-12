@@ -3,15 +3,13 @@ using System.Linq;
 using FinalTermProject.Content.Scripts.Combat;
 using FinalTermProject.Content.Scripts.Common;
 using FinalTermProject.Content.Scripts.Effects;
-using FinalTermProject.Content.Scripts.Grid;
+using NeoGameLib.NeoGrid;
 using Microsoft.Xna.Framework;
 
 namespace FinalTermProject.Content.Scripts.Cards.Effects;
 
 public sealed record DamageEffect(int Amount, CardArea Area = CardArea.Front, int Range = 1) : ICardEffect
 {
-    private static readonly Point[] Sides = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
-
     public bool NeedsDirection => Area != CardArea.Around;
 
     public void Apply(CardContext ctx)
@@ -20,7 +18,7 @@ public sealed record DamageEffect(int Amount, CardArea Area = CardArea.Front, in
         foreach (Point cell in Cells(ctx)) vfx?.Mark(ctx.Grid.CellToWorld(cell), "cross", Palette.Red);
         ctx.Player.Anim.Punch(0.5f);
 
-        foreach (GridBodyComponent target in Targets(ctx).ToList())
+        foreach (NeoGridBody target in Targets(ctx).ToList())
         {
             if (target.ParentObject.TryGetComponent(out HealthComponent health))
                 health.Damage(Amount);
@@ -33,17 +31,16 @@ public sealed record DamageEffect(int Amount, CardArea Area = CardArea.Front, in
 
         if (Area == CardArea.Around)
         {
-            foreach (Point side in Sides)
+            foreach (Point side in NeoGridMath.Around(from))
             {
-                if (!ctx.Grid.IsBlocked(from + side)) 
-                    yield return from + side;
+                if (!ctx.Grid.IsBlocked(side)) 
+                    yield return side;
             }
             yield break;
         }
 
-        for (int i = 1; i <= Range; i++)
+        foreach (Point cell in NeoGridMath.Line(from, ctx.Direction, Range))
         {
-            Point cell = from + new Point(ctx.Direction.X * i, ctx.Direction.Y * i);
             if (ctx.Grid.IsBlocked(cell)) 
                 yield break;
             
@@ -53,7 +50,7 @@ public sealed record DamageEffect(int Amount, CardArea Area = CardArea.Front, in
         }
     }
 
-    public IEnumerable<GridBodyComponent> Targets(CardContext ctx) => Cells(ctx)
+    public IEnumerable<NeoGridBody> Targets(CardContext ctx) => Cells(ctx)
         .Select(cell => ctx.Grid.GetOccupant(cell))
         .Where(body => body is not null);
 }
