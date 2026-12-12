@@ -49,3 +49,9 @@ Raw notes per phase, to be rewritten into the final progress document (at least 
 - Lesson: testing from a script proves the rules work, not that the game is fun or readable. A real playtest found more in five minutes than every scripted check had.
 - Update (2026-12-04): NeoGameLib 0.4.6 added a particle system, so the effects moved onto it. `VfxComponent` kept the same calls (`Burst`, `Text`, `Projectile`...), so nothing that triggers an effect had to change. Each kind of effect now gets one library emitter in world space that is moved to the spot and fired; damage numbers are the library's text particles, and the spit is a single particle aimed so its lifetime ends on the player.
 - The last piece of the hand-made system, a render-feature hook that drew the danger tiles and enemy labels with raw sprite batch calls, is gone too. Those are now normal library sprite and text renderers: a pool of tinted 1 px sprites for the tiles, and label objects that follow each enemy. The labels sit on their own objects because the enemy's squash and stretch would squash them otherwise.
+
+## Grid moves into the engine (2026-12-11)
+
+- Grid movement kept showing up in my projects (Assignment 4's tile mapper, Assignment 6's board, this game), so I pulled this game's grid out into NeoGameLib 0.4.7: a cell layout, a grid component with walls and one body per cell, a grid body that slides between cells, path finding and line of sight that work on any board, and spawning prefabs at runtime.
+- The game now uses those instead of its own copies, which removed about 350 lines. The only grid code left in the game is the cell events (exit, energy packets), which run off the grid's "someone entered a cell" event.
+- Every scripted check passed the same as before the switch: walls, the exit, slime chases, spitter shots, packet respawns, blocked hits and dying.

@@ -152,7 +152,7 @@ Content/
                    DeckGameMan.cs, AudioGameMan.cs
     Levels/        LevelManagerComponent.cs, CellEventSpec.cs, CellEventComponent.cs,
                    NextFloorAction.cs, RecoverAction.cs
-    Grid/          GridComponent.cs (one per floor world), GridBodyComponent.cs (an object's cell + easing)
+    (grid)         NeoGameLib 0.4.7's NeoGridComponent (one per floor, from the map) and NeoGridBody (an object's cell + easing)
     Player/        PlayerComponent.cs
     Cards/         CardType.cs, CardAim.cs, CardDef.cs, CardText.cs (keyword markup), CardLibrary.cs (loads cards.json),
                    TurnManagerComponent.cs
@@ -302,3 +302,12 @@ Check: the locked door only opens with the key, Escape pauses and Quit returns t
 - **Spec and file drift.** Renaming a spec or action parameter breaks every map that uses it, and unknown keys throw on load. Settle parameters in phases 2 and 5 and avoid renames after.
 - **Assets still needed.** Tile, enemy, pickup and door sprites, art for the other cards, and sound effects. Tinted placeholders keep every phase playable until they exist.
 - **Softlocks.** The 0-cost Step cards and the HP reshuffle are what keep a 0-energy player moving. If either assumption changes, replace it with something else that guarantees a move.
+
+### Library grid (2026-12-11)
+
+The grid moved into NeoGameLib 0.4.7 (`NeoGameLib.NeoGrid`), built from this game's grid code. The game's `GridComponent`, `GridBodyComponent` and `PrefabSpawner` are gone:
+- `LevelManagerComponent` makes the floor with `NeoGridComponent.FromMap` (walls = objects tagged `solid`).
+- The player and enemies stand on `NeoGridBody`.
+- Slime paths, packet spawn spots, spitter sight and attack cells use the library's `FindPath`, `Reachable`, `LineOfSight`, `NeoGridMath.Around` and `Line`.
+- New recovery packets come from `grid.Spawn(library, "Recovery", cell)`.
+- The library has no cell triggers, so `CellEventComponent` stays in the game: the floor listens to `grid.OnEntered` and runs the actions of the cell events on the player's new cell.

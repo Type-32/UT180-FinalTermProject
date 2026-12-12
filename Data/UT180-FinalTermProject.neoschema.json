@@ -8,6 +8,7 @@
     "CameraSpec",
     "CellEventSpec",
     "EnemySpec",
+    "GridBodySpec",
     "ParticleSpec",
     "SpriteColliderSpec",
     "SpriteSpec",
@@ -254,6 +255,24 @@
       "required": [
         "kind"
       ]
+    },
+    "spec:GridBodySpec": {
+      "type": "object",
+      "properties": {
+        "solid": {
+          "type": "boolean",
+          "default": true
+        },
+        "snappiness": {
+          "type": "number",
+          "default": 18
+        },
+        "moveTime": {
+          "type": "number",
+          "default": 0
+        }
+      },
+      "additionalProperties": false
     },
     "spec:ParticleSpec": {
       "type": "object",
@@ -1504,6 +1523,20 @@
               "required": [
                 "type",
                 "properties"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "GridBodySpec"
+                },
+                "properties": {
+                  "$ref": "#/$defs/spec:GridBodySpec"
+                }
+              },
+              "required": [
+                "type"
               ]
             },
             {
