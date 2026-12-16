@@ -12,5 +12,6 @@ public sealed record HealEffect(int Amount) : ICardEffect
         VfxComponent vfx = VfxComponent.Of(ctx.Player.ParentWorld);
         vfx?.Icons(ctx.Player.ParentTransform.Position, "right_cross", Palette.Green, count: 4);
         vfx?.Text(ctx.Player.ParentTransform.Position, $"+{Amount}", Palette.Green);
+        AudioGameMan.Singleton.Play("heal", pitchJitter: 0f);
     }
 }

@@ -19,6 +19,8 @@ public class RunGameMan : NeoSingleton<RunGameMan>
     public int Block { get; private set; }
     public int MaxEnergy { get; private set; } = StartingEnergy;
     public int Energy { get; private set; } = StartingEnergy;
+    public int Gold { get; private set; }
+    public int Keys { get; private set; }
 
     public bool IsDead => Hp <= 0;
 
@@ -28,6 +30,7 @@ public class RunGameMan : NeoSingleton<RunGameMan>
         MaxHp = Hp = StartingHp;
         Block = 0;
         MaxEnergy = Energy = StartingEnergy;
+        Gold = Keys = 0;
         OnChanged?.Invoke();
     }
 
@@ -80,6 +83,25 @@ public class RunGameMan : NeoSingleton<RunGameMan>
     public void RecoverEnergy(int? amount = null)
     {
         Energy = Math.Min(MaxEnergy, Energy + (amount ?? MaxEnergy));
+        OnChanged?.Invoke();
+    }
+
+    public void AddGold(int amount)
+    {
+        Gold += amount;
+        OnChanged?.Invoke();
+    }
+
+    public void AddKey(int amount = 1)
+    {
+        Keys += amount;
+        OnChanged?.Invoke();
+    }
+
+    public void UseKey()
+    {
+        if (Keys == 0) return;
+        Keys--;
         OnChanged?.Invoke();
     }
 

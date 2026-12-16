@@ -5,6 +5,7 @@ using FinalTermProject.Content.Scripts.Common;
 using FinalTermProject.Content.Scripts.Effects;
 using FinalTermProject.Content.Scripts.Enemies;
 using FinalTermProject.Content.Scripts.GameManagers;
+using FinalTermProject.Content.Scripts.Items;
 using FinalTermProject.Content.Scripts.Player;
 using FinalTermProject.Content.Scripts.UI;
 using Microsoft.Xna.Framework;
@@ -59,6 +60,10 @@ public class TurnManagerComponent : NeoComponent
 
     public override void OnUpdate(GameTime gameTime)
     {
+        // the enemy turn waits while the pause menu is up
+        if (FinalProject.Singleton.Paused) _enemyTimer.Pause();
+        else _enemyTimer.Resume();
+
         if (FinalProject.Singleton.Paused || !_player.IsAttached || EnemiesActing) return;
         if (Selected >= Deck.Hand.Count) 
             Selected = null;
@@ -127,6 +132,7 @@ public class TurnManagerComponent : NeoComponent
         if (!RunGameMan.Singleton.CanAfford(Deck.Hand[index].Cost))
         {
             Hand.Deny(index);
+            AudioGameMan.Singleton.Play("refuse", pitchJitter: 0f);
             return;
         }
 
@@ -144,7 +150,7 @@ public class TurnManagerComponent : NeoComponent
 
     public bool TryPlay(int index, Point direction)
     {
-        if (EnemiesActing || index < 0 || index >= Deck.Hand.Count) return false;
+        if (EnemiesActing || FinalProject.Singleton.Paused || index < 0 || index >= Deck.Hand.Count) return false;
 
         CardDef card = Deck.Hand[index];
         if (card.Aim == CardAim.Direction && direction == Point.Zero) return false;
@@ -155,10 +161,15 @@ public class TurnManagerComponent : NeoComponent
         if (!RunGameMan.Singleton.CanAfford(card.Cost) || !card.Effects.TrueForAll(e => e.CanPlay(ctx)))
         {
             Hand.Deny(index);
+            AudioGameMan.Singleton.Play("refuse", pitchJitter: 0f);
+            
+            if (direction != Point.Zero) 
+                LockedDoorComponent.At(_grid, _player.Body.Cell + direction)?.Rattle();
             return false;
         }
 
         Selected = null;
+        AudioGameMan.Singleton.Play("card_play", 0.7f);
         RunGameMan.Singleton.SpendEnergy(card.Cost);
         Deck.TakeFromHand(index);
         foreach (ICardEffect effect in card.Effects)
@@ -180,9 +191,10 @@ public class TurnManagerComponent : NeoComponent
     // hand goes to discard, every enemy take turn one after another, then draw new hand
     public void EndTurn()
     {
-        if (EnemiesActing) return;
+        if (EnemiesActing || FinalProject.Singleton.Paused) return;
 
         Selected = null;
+        AudioGameMan.Singleton.Play("end_turn", pitchJitter: 0f);
         Deck.DiscardHand();
 
         _enemiesToAct.Clear();

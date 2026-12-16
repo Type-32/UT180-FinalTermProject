@@ -4,6 +4,7 @@ using FinalTermProject.Content.Scripts.Cards;
 using FinalTermProject.Content.Scripts.Combat;
 using FinalTermProject.Content.Scripts.Common;
 using FinalTermProject.Content.Scripts.Effects;
+using FinalTermProject.Content.Scripts.Items;
 using FinalTermProject.Content.Scripts.Player;
 using FinalTermProject.Content.Scripts.UI;
 using NeoGameLib.NeoGO;
@@ -38,8 +39,9 @@ public class LevelManagerComponent : NeoComponent
         Grid = NeoGridComponent.FromMap(ParentWorld, map, created);
         Grid.OnEntered += (body, _, to) =>
         {
-            if (body.ParentObject.HasComponent<PlayerComponent>()) 
-                CellEventComponent.Fire(Grid, to, body.ParentObject);
+            if (!body.ParentObject.HasComponent<PlayerComponent>()) return;
+            PickupComponent.Collect(Grid, to);
+            CellEventComponent.Fire(Grid, to, body.ParentObject);
         };
 
         NeoObject spawn = created.Find(o => o.Tags.Contains(SpawnTag))

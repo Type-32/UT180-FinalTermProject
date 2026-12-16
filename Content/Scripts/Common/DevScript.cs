@@ -5,6 +5,7 @@ using System.Linq;
 using FinalTermProject.Content.Scripts.Cards;
 using FinalTermProject.Content.Scripts.Enemies;
 using FinalTermProject.Content.Scripts.GameManagers;
+using FinalTermProject.Content.Scripts.Items;
 using FinalTermProject.Content.Scripts.Levels;
 using FinalTermProject.Content.Scripts.Player;
 using Microsoft.Xna.Framework;
@@ -17,7 +18,8 @@ namespace FinalTermProject.Content.Scripts.Common;
 // command-line test driver, so a floor can be checked without anyone touching the keyboard:
 //   --floor N        start on floor N instead of the menu
 //   --moves UULRD    raw steps fed straight to the player, skipping cards (U/D/L/R)
-//   --plays "1R 3 3 E"  card input: "1R" plays hand card 1 aimed right, "3" picks card 3 (picking it again plays an unaimed card), "E" ends the turn, "Z" empties your energy
+//   --plays "1R 3 3 E"  card input: "1R" plays hand card 1 aimed right, "3" picks card 3 (picking it again plays an unaimed card), "E" ends the turn, "Z" empties your energy,
+//                    "K" gives you a key, "P" presses escape (pause toggle)
 //   --hover N        pretend the mouse is over hand card N (for screenshots)
 //   --shot out.png   after everything settles, save the frame as a png and quit
 //   --windowed       stay in the 960x540 window instead of going fullscreen
@@ -132,6 +134,20 @@ public static class DevScript
             return;
         }
 
+        if (command == "K")
+        {
+            RunGameMan.Singleton.AddKey();
+            Console.WriteLine($"give key: {State(game)}");
+            return;
+        }
+
+        if (command == "P")
+        {
+            Screens.PauseScreen.Toggle();
+            Console.WriteLine($"pause: {(Screens.PauseScreen.Active ? "up" : "down")}, {State(game)}");
+            return;
+        }
+
         if (command == "E")
         {
             turn.EndTurn();
@@ -171,7 +187,7 @@ public static class DevScript
         RunGameMan run = RunGameMan.Singleton;
         PlayerComponent player = Find<PlayerComponent>(game);
         string at = player is null ? "gone" : $"({player.Body.Cell.X},{player.Body.Cell.Y})";
-        return $"floor {run.Floor}, player {at}, hp {run.Hp} block {run.Block} energy {run.Energy}, hand [{string.Join(" ", deck.Hand)}], draw {deck.DrawPile.Count} discard {deck.DiscardPile.Count}, enemies [{Enemies(game)}], packets [{Packets(game)}]";
+        return $"floor {run.Floor}, player {at}, hp {run.Hp} block {run.Block} energy {run.Energy} gold {run.Gold} keys {run.Keys}, hand [{string.Join(" ", deck.Hand)}], draw {deck.DrawPile.Count} discard {deck.DiscardPile.Count}, enemies [{Enemies(game)}], packets [{Packets(game)}], loot [{Loot(game)}]";
     }
 
     private static string Packets(FinalProject game)
@@ -189,6 +205,23 @@ public static class DevScript
             }
         }
         return string.Join(" ", cells);
+    }
+
+    // "5@(3,4)" for every pickup lying on the floor
+    private static string Loot(FinalProject game)
+    {
+        List<string> piles = new();
+        foreach (NeoWorld world in game.WorldManager.LoadedWorlds)
+        {
+            NeoGridComponent grid = NeoGridComponent.Of(world);
+            if (grid is null) continue;
+            foreach (PickupComponent pickup in PickupComponent.All(world))
+            {
+                Point cell = grid.WorldToCell(pickup.ParentTransform.Position);
+                piles.Add($"{pickup.Kind} {pickup.Amount}@({cell.X},{cell.Y})");
+            }
+        }
+        return string.Join(" ", piles);
     }
 
     // "Slime 20 (5,3) chase" for every living enemy on the floor

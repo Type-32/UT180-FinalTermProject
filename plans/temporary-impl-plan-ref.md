@@ -248,20 +248,20 @@ From the first playtest: energy ran dry too easily, it wasn't clear who would hi
 6. `VfxComponent`: bursts, dust, rising icons, cell marks, floating text and projectiles. It runs on NeoGameLib 0.4.6's `NeoParticleEmitter`: one world-space emitter per kind of effect and colour, moved to the spot and fired. Floating numbers are text particles. The danger tiles, enemy labels and exit flag are ordinary sprite and text renderers that `ThreatOverlayComponent` owns and moves every frame; `OutlinedTextComponent` gives world text a 1 px dark outline. The first hand-written particle system and its draw hook (`OverlayFeature`) were deleted. Hooked to hits, kills, steps, heals, block, self-damage, energy, packets and spits, plus a camera shake when you're hurt.
 7. `DevScript` gained `Z` (empty energy), `--at X,Y` and `--settle N`.
 
-### Phase 6: Gold economy (Loot 5, Collectibles counter 5, Shop 10; total 80)
+### Phase 6: Gold economy (Loot 5, Collectibles counter 5, Shop 10; total 80) — steps 1 and 2 built 2026-12-13, checked with `DevScript` (spitter drops 4 gold, stepping on it counts it); shop deferred
 
 1. `PickupKind` (`Gold`, `Key`), `PickupComponent`, and `PickupSpec(PickupKind Kind, int Amount = 1)`. Enemies spawn a gold pickup on their cell when they die. The grid gives the pickup to the player when they step on it.
-2. Gold counter in the HUD.
+2. Gold counter in the HUD. Built as: a `Gold` prefab (`SpriteSpec` + `PickupSpec`) spawned through `Prefabs.Dungeon`; drops land on an existing pile if the cell has one; slimes drop 6, spitters 4 (`EnemyComponent.Stats.Gold`). The floor's `OnEntered` runs `PickupComponent.Collect` before the cell events. Counter top right under the floor number. `Key` is a kind already but has no prefab or door until Phase 7.
 3. `ShopSpec` adds a `ShopComponent` to a shop tile. Standing next to it shows a prompt; F opens `ShopScreen`, listing three cards (shown as `CardElement`s) and a heal, each with a price. Buying adds the card to the deck.
 4. Decision point: if the shop isn't working by the end of this phase, cut it and add the Bat enemy for More Enemy Types (10) instead.
 
 Check: gold drops and is counted, the shop takes gold, and a bought card shows up in later hands.
 
-### Phase 7: Extras (Lock and Key 5, Pause Menu 5, Sound Effects 5; total 95)
+### Phase 7: Extras (Lock and Key 5, Pause Menu 5, Sound Effects 5; total 95) — built 2026-12-15, checked with `DevScript` (door refuses without a key, opens with one, key pickup, pause blocks plays and End Turn); chiptune SFX kept
 
-1. `Key` pickup, `LockedDoorSpec` and `LockedDoorComponent`: a blocked cell until the player has the key, then it opens and uses the key up. Key icon in the HUD. Use it on at least two floors.
-2. `PauseScreen`: Escape toggles a canvas with Resume and Quit to Menu. While paused, `TurnManagerComponent` ignores input and its timers are paused.
-3. `AudioGameMan`: loads `SoundEffect`s through `Assets` and exposes `Play(name)`. At least six sounds: card play, step, hit, enemy death, gold pickup, door unlock, purchase.
+1. `Key` pickup, `LockedDoorSpec` and `LockedDoorComponent`: a blocked cell until the player has the key, then it opens and uses the key up. Key icon in the HUD. Use it on at least two floors. Built as: `Key` and `LockedDoor` prefabs (door tagged `solid` so the grid blocks it); walking into a door with a key opens it and walks through (`PlayerComponent.Step` → `LockedDoorComponent.TryUnlock`), and touching door cells open together for one key since corridors are two wide. Without a key the Step is refused and the door says "need a key". Doors guard the exit room on floors 2 (14-15,11; key at 23,15) and 4 (23-24,13; key at 7,16). An edge arrow points to the key until you hold one.
+2. `PauseScreen`: Escape toggles a canvas with Resume and Quit to Menu. While paused, `TurnManagerComponent` ignores input and its timers are paused. Built as planned; `TryPlay` and `EndTurn` also refuse while paused so the End Turn button can't slip through.
+3. `AudioGameMan`: loads `SoundEffect`s through `Assets` and exposes `Play(name)`. At least six sounds: card play, step, hit, enemy death, gold pickup, door unlock, purchase. Built early (2026-12-13) with 13 generated chiptune sounds in `Content/Audio/*.wav` (kept as final 2026-12-15) (card play, refuse, step, end turn, enemy hit/death, spit, player hurt, block, heal, energy, gold, next floor); door unlock and key pickup added in Phase 7, purchase still to add with the shop. The generator is `tools/sfx_synth.py` (deterministic, `python tools/sfx_synth.py Content/Audio <name>` regenerates one sound).
 
 Check: the locked door only opens with the key, Escape pauses and Quit returns to the menu, each sound plays at its event.
 
@@ -280,7 +280,7 @@ Check: the locked door only opens with the key, Escape pauses and Quit returns t
 | Scenes | 5 | `StartScreen`, five floor worlds, `EndScreen` with Restart |
 | Player class | 5 | `PlayerComponent` |
 | Progress document | 5 | `docs/progress.md` |
-| Grid movement | 15 | `GridComponent`, `GridBodyComponent`, turn order in `TurnManagerComponent` |
+| Grid movement | 15 | NeoGameLib's `NeoGridComponent` and `NeoGridBody`, turn order in `TurnManagerComponent` |
 | Levels | 10 | five `.neomap.json` files, `NextFloorAction` on the exit |
 | Action | 10 | Slime and Spitter, damage both ways |
 | Player stats in UI | 5 | `HudComponent` |
@@ -289,7 +289,7 @@ Check: the locked door only opens with the key, Escape pauses and Quit returns t
 | Loot | 5 | gold dropped by enemies on death |
 | Collectibles counter | 5 | gold counter in the HUD |
 | Shop | 10 | `ShopComponent`, `ShopScreen` (fallback: Bat for More Enemy Types) |
-| Lock and Key | 5 | `Key` pickup, `LockedDoorComponent` |
+| Lock and Key | 5 | `Key` pickup, `LockedDoorComponent` (floors 2 and 4) |
 | Pause Menu | 5 | `PauseScreen` |
 | Sound Effects | 5 | `AudioGameMan` |
 | **Total** | **100** | |

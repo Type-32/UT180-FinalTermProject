@@ -1,3 +1,4 @@
+using FinalTermProject.Content.Scripts.GameManagers;
 using System;
 using FinalTermProject.Content.Scripts.Common;
 using FinalTermProject.Content.Scripts.Effects;
@@ -43,6 +44,7 @@ public class HealthComponent : NeoComponent
         vfx?.Burst(ParentTransform.Position, Color.White, count: 8, speed: 140f);
         vfx?.Text(ParentTransform.Position, $"-{amount}", Palette.Yellow);
         OnDamaged?.Invoke(amount);
+        if (!IsDead) AudioGameMan.Singleton.Play("enemy_hit");
 
         if (IsDead) OnDeath?.Invoke();
     }

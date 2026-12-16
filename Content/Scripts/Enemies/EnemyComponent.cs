@@ -1,8 +1,10 @@
+using FinalTermProject.Content.Scripts.GameManagers;
 using System;
 using System.Collections.Generic;
 using FinalTermProject.Content.Scripts.Combat;
 using FinalTermProject.Content.Scripts.Common;
 using FinalTermProject.Content.Scripts.Effects;
+using FinalTermProject.Content.Scripts.Items;
 using NeoGameLib.NeoGrid;
 using FinalTermProject.Content.Scripts.Player;
 using Microsoft.Xna.Framework;
@@ -14,12 +16,12 @@ namespace FinalTermProject.Content.Scripts.Enemies;
 
 public class EnemyComponent : NeoComponent
 {
-    public sealed record Stats(string Texture, int Hp, int Damage, int Range, Color Splat);
+    public sealed record Stats(string Texture, int Hp, int Damage, int Range, Color Splat, int Gold);
 
     public static readonly IReadOnlyDictionary<EnemyKind, Stats> KindStats = new Dictionary<EnemyKind, Stats>
     {
-        [EnemyKind.Slime] = new("Sprites/Characters/slime_placeholder", Hp: 20, Damage: 8, Range: 5, Splat: Palette.Green),
-        [EnemyKind.Spitter] = new("Sprites/Characters/spitter_placeholder", Hp: 12, Damage: 6, Range: 4, Splat: Palette.Mauve),
+        [EnemyKind.Slime] = new("Sprites/Characters/slime", Hp: 20, Damage: 8, Range: 5, Splat: Palette.Green, Gold: 6),
+        [EnemyKind.Spitter] = new("Sprites/Characters/spitter", Hp: 12, Damage: 6, Range: 4, Splat: Palette.Mauve, Gold: 4),
     };
 
     public EnemyKind Kind { get; }
@@ -59,7 +61,14 @@ public class EnemyComponent : NeoComponent
 
     private void Die()
     {
-        Body.Leave(); // free the cell now, the object itself goes at the end of the frame
+        NeoGridComponent grid = Body.Grid;
+        Point cell = Body.Cell;
+        AudioGameMan.Singleton.Play("enemy_death");
+        Body.Leave();
+        
+        if (grid is not null) 
+            PickupComponent.Drop(grid, cell, PickupKind.Gold, Stat.Gold);
+        
         VfxComponent vfx = VfxComponent.Of(ParentWorld);
         vfx?.Burst(ParentTransform.Position, Stat.Splat, count: 24, speed: 170f, size: 4f, life: 0.6f);
         vfx?.Burst(ParentTransform.Position, Color.White, count: 6, speed: 90f, size: 2f);

@@ -4,23 +4,20 @@ using System.Linq;
 using FinalTermProject.Content.Scripts.Common;
 using FinalTermProject.Content.Scripts.Effects;
 using FinalTermProject.Content.Scripts.GameManagers;
+using FinalTermProject.Content.Scripts.Items;
 using FinalTermProject.Content.Scripts.Player;
 using Microsoft.Xna.Framework;
 using NeoGameLib.NeoGO;
 using NeoGameLib.NeoGrid;
-using NeoGameLib.NeoMapping.DurablePrefabs;
 
 namespace FinalTermProject.Content.Scripts.Levels;
 
 public class RecoverySpawnerComponent : NeoComponent
 {
     public const string RecoveryTag = "recovery";
-    public const string RecoveryPrefab = "Recovery";
-    public const string DungeonLibrary = "dungeon";
     public const int SpawnAtOrBelow = 3;
     private const int MinSteps = 4, MaxSteps = 14;
 
-    private static NeoPrefabLibrary _prefabs;
     private readonly Random _rng = new();
     private float _sparkle;
 
@@ -49,7 +46,8 @@ public class RecoverySpawnerComponent : NeoComponent
     public NeoObject SpawnPacket()
     {
         Dictionary<Point, int> reachable = Grid.Reachable(Player.Body.Cell, MaxSteps);
-        HashSet<Point> taken = CellEventComponent.Cells(Grid); // when not on the exit or another packet
+        HashSet<Point> taken = CellEventComponent.Cells(Grid); // when not on the exit, another packet or loot
+        taken.UnionWith(PickupComponent.Cells(Grid));
         List<Point> spots = reachable
             .Where(p => p.Value >= MinSteps && Grid.CanEnter(p.Key) && !taken.Contains(p.Key))
             .Select(p => p.Key)
@@ -68,8 +66,6 @@ public class RecoverySpawnerComponent : NeoComponent
 
         Point cell = spots[_rng.Next(spots.Count)];
         VfxComponent.Of(ParentWorld)?.Burst(Grid.CellToWorld(cell), Palette.Blue, count: 14, speed: 110f, size: 2f, gravity: -30f);
-        _prefabs ??= NeoPrefabLibrary.Load(DungeonLibrary);
-        
-        return Grid.Spawn(_prefabs, RecoveryPrefab, cell);
+        return Grid.Spawn(Prefabs.Dungeon, Prefabs.Recovery, cell);
     }
 }

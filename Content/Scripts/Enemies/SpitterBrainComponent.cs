@@ -1,3 +1,4 @@
+using FinalTermProject.Content.Scripts.GameManagers;
 using System;
 using System.Collections.Generic;
 using FinalTermProject.Content.Scripts.Common;
@@ -17,6 +18,7 @@ public class SpitterBrainComponent : EnemyBrainComponent
 
         // the spit is just for display vfx, damage is immediate
         VfxComponent.Of(ParentWorld)?.Projectile(ParentTransform.Position + new Vector2(0, -4), player.ParentTransform.Position, Palette.Mauve);
+        AudioGameMan.Singleton.Play("spit");
         Hit(player);
         return true;
     }

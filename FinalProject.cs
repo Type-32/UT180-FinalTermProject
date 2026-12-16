@@ -14,7 +14,8 @@ namespace FinalTermProject;
 public class FinalProject : NeoGame<FinalProject>
 {
     public static readonly string[] Floors = { "floor1", "floor2", "floor3", "floor4", "floor5" };
-    public bool Paused => StartScreen.Active || EndScreen.Active;
+    public bool Paused => StartScreen.Active || EndScreen.Active || PauseScreen.Active;
+    public bool InFloor => WorldManager.LoadedWorlds.Count > 0;
 
     private bool _devFloorEntered;
     
@@ -25,6 +26,7 @@ public class FinalProject : NeoGame<FinalProject>
 
         new RunGameMan();
         new DeckGameMan();
+        new AudioGameMan();
         if (DevScript.Seed is { } seed) DeckGameMan.Singleton.SetSeed(seed);
 
         SetViewportAspect(16, 9);
@@ -66,6 +68,7 @@ public class FinalProject : NeoGame<FinalProject>
     {
         StartScreen.Hide();
         EndScreen.Hide();
+        PauseScreen.Hide();
 
         WorldManager.UnloadAll();
         RunGameMan.Singleton.SetFloor(floor);
@@ -83,6 +86,7 @@ public class FinalProject : NeoGame<FinalProject>
     public void EndRun(bool won)
     {
         WorldManager.UnloadAll();
+        PauseScreen.Hide();
         EndScreen.Show(won);
     }
 
@@ -90,6 +94,7 @@ public class FinalProject : NeoGame<FinalProject>
     {
         WorldManager.UnloadAll();
         EndScreen.Hide();
+        PauseScreen.Hide();
         StartScreen.Show();
     }
 
@@ -105,6 +110,8 @@ public class FinalProject : NeoGame<FinalProject>
 
         if (Controls.Pressed(Controls.Fullscreen))
             SetWindowMode(WindowMode == NeoWindowMode.Windowed ? NeoWindowMode.BorderlessFullscreen : NeoWindowMode.Windowed);
+
+        if (Controls.Pressed(Controls.Pause) && InFloor && !StartScreen.Active && !EndScreen.Active) PauseScreen.Toggle();
 
         if (!Paused)
         {

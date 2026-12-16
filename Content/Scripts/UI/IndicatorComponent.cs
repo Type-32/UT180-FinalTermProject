@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using FinalTermProject.Content.Scripts.Combat;
 using FinalTermProject.Content.Scripts.Common;
+using FinalTermProject.Content.Scripts.GameManagers;
+using FinalTermProject.Content.Scripts.Items;
 using FinalTermProject.Content.Scripts.Levels;
 using FinalTermProject.Content.Scripts.Player;
 using FinalTermProject.Content.Scripts.Screens;
@@ -14,7 +16,7 @@ using NeoGameLib.NeoUI.Elements;
 
 namespace FinalTermProject.Content.Scripts.UI;
 
-// arrows at the edge of the screen pointing at the exit (flag) and the nearest energy packet (paw) while they're off screen
+// arrows at the edge of the screen pointing at the exit (flag), the nearest energy packet (paw) and the floor's key until you hold one, while they're off screen
 public class IndicatorComponent : NeoComponent
 {
     private const float EdgeInset = 28f; // ui units from the screen edge to the icon's center
@@ -25,7 +27,7 @@ public class IndicatorComponent : NeoComponent
     }
 
     private NeoCanvas _canvas;
-    private Marker _exit, _packet;
+    private Marker _exit, _packet, _key;
     private float _time;
 
     public PlayerComponent Player { get; init; }
@@ -35,6 +37,8 @@ public class IndicatorComponent : NeoComponent
         _canvas = ScreenUi.Canvas(order: 9); // under the hud and the hand
         _exit = AddMarker("small_flag", Palette.Green);
         _packet = AddMarker("small_paw", Palette.Blue);
+        _key = AddMarker("Items/key", Palette.Peach);
+        _key.Icon.Color = Color.White;
         _canvas.Subscribe();
     }
 
@@ -65,6 +69,9 @@ public class IndicatorComponent : NeoComponent
             packet = spawner.Packets().OrderBy(p => Vector2.DistanceSquared(p.Transform.Position, Player.ParentTransform.Position)).FirstOrDefault();
         
         Place(_packet, packet?.Transform.Position);
+
+        PickupComponent key = RunGameMan.Singleton.Keys > 0 ? null : PickupComponent.All(ParentWorld).FirstOrDefault(p => p.Kind == PickupKind.Key);
+        Place(_key, key?.ParentTransform.Position);
     }
 
     private void Place(Marker marker, Vector2? world)

@@ -1,6 +1,8 @@
+using FinalTermProject.Content.Scripts.GameManagers;
 using System;
 using FinalTermProject.Content.Scripts.Common;
 using FinalTermProject.Content.Scripts.Effects;
+using FinalTermProject.Content.Scripts.Items;
 using NeoGameLib.NeoGrid;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -38,11 +40,17 @@ public class PlayerComponent : NeoComponent
             vfx?.Burst(ParentTransform.Position, Palette.Red, count: 12);
             vfx?.Text(ParentTransform.Position, $"-{damage}", Palette.Red);
             vfx?.Shake(6f);
+            AudioGameMan.Singleton.Play("player_hurt");
         }
         if (blocked > 0)
         {
             vfx?.Icons(ParentTransform.Position + new Vector2(0, -10), "shield", Palette.Sapphire, count: 1);
-            if (damage == 0) vfx?.Text(ParentTransform.Position, "blocked", Palette.Sapphire);
+            
+            if (damage == 0)
+            {
+                vfx?.Text(ParentTransform.Position, "blocked", Palette.Sapphire);
+                AudioGameMan.Singleton.Play("block");
+            }
         }
     }
 
@@ -60,8 +68,12 @@ public class PlayerComponent : NeoComponent
         Face(direction.X);
         Vector2 feet = ParentTransform.Position + new Vector2(0, 20);
         
+        if (Body.Grid is { } grid) LockedDoorComponent.TryUnlock(grid, Body.Cell + direction);
         if (!Body.TryStep(direction)) return false;
-        if (IsAttached) VfxComponent.Of(ParentWorld)?.Dust(feet); // stepping on the exit unloads the floor
+        if (!IsAttached) return true;
+        
+        AudioGameMan.Singleton.Play("step", 0.8f, pitchJitter: 0.12f);
+        VfxComponent.Of(ParentWorld)?.Dust(feet);
         
         return true;
     }

@@ -16,9 +16,14 @@ public class HudComponent : NeoComponent
     private static readonly Point PawPad = new(18, 21);
     private static readonly Vector2 PawAt = new(10, -10);
     private static readonly Vector2 BarAt = new(92, -10);
+    private static readonly Vector2 GoldAt = new(-12, 30); // top right, under the floor number
+    private static readonly Vector2 KeyAt = new(-12, 66); // under the gold, only while holding one
 
     private NeoCanvas _canvas;
-    private NeoLabel _energy, _hp, _block, _incoming, _floor;
+    private NeoLabel _energy, _hp, _block, _incoming, _floor, _gold, _keys;
+    private NeoImage _coin, _key;
+    private int _shownGold;
+    private float _goldFlash;
     private NeoImage _barFill;
     private NeoPanel _barDanger;
     private Vector2 _hpLine;
@@ -70,6 +75,37 @@ public class HudComponent : NeoComponent
         };
         _canvas.Children.Add(_floor);
 
+        Texture2D coin = Assets.Load<Texture2D>("Sprites/Items/gold");
+        _coin = new NeoImage
+        {
+            Texture = coin,
+            ScreenTransform = { Anchor = new Vector2(1f, 0f), Pivot = new Vector2(1f, 0f), Size = coin.Bounds.Size.ToVector2() * SpriteScale }
+        };
+        _canvas.Children.Add(_coin);
+        
+        _gold = new NeoLabel
+        {
+            Font = ScreenUi.MonoFont, Color = Palette.Yellow,
+            ScreenTransform = { Anchor = new Vector2(1f, 0f), Pivot = new Vector2(1f, 0.5f), Position = GoldAt + new Vector2(0, coin.Height * SpriteScale / 2f) }
+        };
+        _canvas.Children.Add(_gold);
+        _shownGold = RunGameMan.Singleton.Gold;
+
+        Texture2D key = Assets.Load<Texture2D>("Sprites/Items/key");
+        _key = new NeoImage
+        {
+            Texture = key,
+            ScreenTransform = { Anchor = new Vector2(1f, 0f), Pivot = new Vector2(1f, 0f), Size = key.Bounds.Size.ToVector2() * SpriteScale }
+        };
+        _canvas.Children.Add(_key);
+        
+        _keys = new NeoLabel
+        {
+            Font = ScreenUi.MonoFont, Color = Palette.Peach,
+            ScreenTransform = { Anchor = new Vector2(1f, 0f), Pivot = new Vector2(1f, 0.5f), Position = KeyAt + new Vector2(0, key.Height * SpriteScale / 2f) }
+        };
+        _canvas.Children.Add(_keys);
+
         _canvas.Subscribe();
         Refresh();
     }
@@ -78,7 +114,10 @@ public class HudComponent : NeoComponent
 
     public override void OnUpdate(GameTime gameTime)
     {
-        _time += (float) gameTime.ElapsedGameTime.TotalSeconds;
+        float dt = (float) gameTime.ElapsedGameTime.TotalSeconds;
+        
+        _time += dt;
+        _goldFlash = Math.Max(0f, _goldFlash - dt);
         Refresh();
     }
 
@@ -116,6 +155,20 @@ public class HudComponent : NeoComponent
         _barDanger.ScreenTransform.Size = new Vector2(lose, _fillTexture.Height) * SpriteScale;
 
         _floor.Text = $"Floor {run.Floor}/{FinalProject.Floors.Length}";
+
+        // flash white for a moment when gold comes in
+        if (run.Gold != _shownGold)
+        {
+            if (run.Gold > _shownGold) _goldFlash = 0.3f;
+            _shownGold = run.Gold;
+        }
+        _gold.Text = run.Gold.ToString();
+        _gold.Color = Color.Lerp(Palette.Yellow, Color.White, _goldFlash / 0.3f);
+        _coin.ScreenTransform.Position = GoldAt - new Vector2(ScreenUi.MonoFont.MeasureString(_gold.Text).X + 6, 0);
+
+        _key.Visible = _keys.Visible = run.Keys > 0;
+        _keys.Text = run.Keys > 1 ? $"x{run.Keys}" : "";
+        _key.ScreenTransform.Position = KeyAt - new Vector2(_keys.Text.Length > 0 ? ScreenUi.MonoFont.MeasureString(_keys.Text).X + 6 : 0, 0);
     }
 
     private static T BottomLeft<T>(T element, Vector2 offset, Point spriteSize) where T : NeoUIElement

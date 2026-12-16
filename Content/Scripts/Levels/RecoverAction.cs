@@ -14,6 +14,7 @@ public sealed record RecoverAction(int? Amount = null) : INeoAction
         RunGameMan run = RunGameMan.Singleton;
         int before = run.Energy;
         run.RecoverEnergy(Amount);
+        AudioGameMan.Singleton.Play("energy_pickup", pitchJitter: 0f);
 
         VfxComponent vfx = VfxComponent.Of(ctx.World);
         vfx?.Icons(ctx.Self.Transform.Position, "small_paw", Palette.Blue, count: 4);
