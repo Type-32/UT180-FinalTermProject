@@ -48,7 +48,9 @@
         " ": null,
         "R": "Recovery",
         "l": "Slime",
-        "p": "Spitter"
+        "p": "Spitter",
+        "K": "Key",
+        "D": "LockedDoor"
       },
       "rows": [
         "",
@@ -62,10 +64,11 @@
         "",
         "             l",
         "",
-        "",
+        "              DD",
         "",
         "             l",
-        "     R        E"
+        "     R        E",
+        "                       K"
       ]
     }
   ],

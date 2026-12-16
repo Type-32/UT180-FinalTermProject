@@ -46,6 +46,30 @@
         { "type": "CellEventSpec", "properties": { "onEnter": [ { "type": "RecoverAction", "properties": {} }, { "type": "DestroyAction", "properties": {} } ] } }
       ]
     },
+    "Gold": {
+      "folder": "Items",
+      "tags": [ "loot" ],
+      "specs": [
+        { "type": "SpriteSpec", "properties": { "texture": "Sprites/Items/gold", "depth": 0.08 } },
+        { "type": "PickupSpec", "properties": { "kind": "gold", "amount": 5 } }
+      ]
+    },
+    "Key": {
+      "folder": "Items",
+      "tags": [ "key" ],
+      "specs": [
+        { "type": "SpriteSpec", "properties": { "texture": "Sprites/Items/key", "depth": 0.08 } },
+        { "type": "PickupSpec", "properties": { "kind": "key" } }
+      ]
+    },
+    "LockedDoor": {
+      "folder": "Items",
+      "tags": [ "solid", "door" ],
+      "specs": [
+        { "type": "SpriteSpec", "properties": { "texture": "Sprites/Items/door", "depth": 0.12 } },
+        { "type": "LockedDoorSpec", "properties": {} }
+      ]
+    },
     "Slime": {
       "folder": "Entities/Enemies",
       "tags": [ "enemy" ],
