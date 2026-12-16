@@ -14,6 +14,10 @@ So basically, Soul Knight Dungeon layout inspiration, but with Slay the Spire Ca
 
 The game's name is just gonna be named: "Catppuccino Dungeons"
 
+Art style is going to be flat, pixel, minimal, mostly close to Baba-is-You-like aesthetics, with a Catppuccin color palette.
+
+---
+
 | Phase | What you build      | Rubric items earned                                         | Running total |
 | ----- | ------------------- | ----------------------------------------------------------- | ------------- |
 | 1     | Skeleton            | Scenes (5), Player class (5)                                | 10            |
@@ -21,10 +25,8 @@ The game's name is just gonna be named: "Catppuccino Dungeons"
 | 3     | Card system         | None                                                        | 35            |
 | 4     | Energy and HP       | Player stats in UI (5)                                      | 40            |
 | 5     | Enemies and combat  | Action (10), Enemy Health (5), Smart Enemy (5)              | 60            |
-| 6     | Gold economy        | Loot (5), Collectibles counter (5), Shop (10, might be cut) | 80            |
+| 6     | Gold economy        | Loot (5), Collectibles counter (5), ~~Shop (10)~~ | 80 (-10)            |
 | 7     | Extras              | Lock & Key (5), Pause Menu (5), Sound Effects (5)           | 95            |
-| 8     | Tuning and write-up | Progress document (5)                                       | 100           |
+| 8     | Tuning and write-up | Progress document (5)                                       | 100 (-10)          |
 
----
-
-Art style is going to be flat, pixel, minimal, mostly close to Baba-is-You-like aesthetics, with a Catppuccin color palette.
+Shop is cut, so -10 points.

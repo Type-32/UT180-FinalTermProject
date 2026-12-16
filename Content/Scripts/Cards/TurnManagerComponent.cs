@@ -69,7 +69,7 @@ public class TurnManagerComponent : NeoComponent
             Selected = null;
 
         ReadKeys();
-        if (!DevScript.Active) ReadMouse();
+        ReadMouse();
     }
 
     private void ReadKeys()

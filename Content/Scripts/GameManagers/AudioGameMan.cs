@@ -19,7 +19,6 @@ public class AudioGameMan : NeoSingleton<AudioGameMan>
 
     public void Play(string name, float volume = 1f, float pitchJitter = 0.05f)
     {
-        if (DevScript.Active) Console.WriteLine($"sfx {name}");
         if (Muted) return;
 
         DateTime now = DateTime.UtcNow;

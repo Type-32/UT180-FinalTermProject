@@ -17,8 +17,6 @@ public class FinalProject : NeoGame<FinalProject>
     public bool Paused => StartScreen.Active || EndScreen.Active || PauseScreen.Active;
     public bool InFloor => WorldManager.LoadedWorlds.Count > 0;
 
-    private bool _devFloorEntered;
-    
     // note from self: NeoGame runs OnLoadContent BEFORE OnInitialize!!!!!!
     protected override void OnInitialize()
     {
@@ -27,15 +25,14 @@ public class FinalProject : NeoGame<FinalProject>
         new RunGameMan();
         new DeckGameMan();
         new AudioGameMan();
-        if (DevScript.Seed is { } seed) DeckGameMan.Singleton.SetSeed(seed);
 
         SetViewportAspect(16, 9);
         LetterboxColor = Color.Black;
         ClearColor = Palette.Crust;
         WorldSamplerState = SamplerState.PointClamp; // crisp pixel art under camera zoom, this setting is similar to that of unity sprite filtering
 
-        SetWindowSize(DevScript.WindowSize?.X ?? 960, DevScript.WindowSize?.Y ?? 540);
-        if (!DevScript.Windowed) SetWindowMode(NeoWindowMode.BorderlessFullscreen);
+        SetWindowSize(960, 540);
+        SetWindowMode(NeoWindowMode.BorderlessFullscreen);
     }
 
     protected override void OnLoadContent(ContentManager CM)
@@ -100,14 +97,6 @@ public class FinalProject : NeoGame<FinalProject>
 
     protected override void OnUpdate(GameTime gameTime)
     {
-        // enter floor logic not in OnLoadContent because the run needs RunGameMan which is rollwood until OnInitialize is called, sadly
-        if (DevScript.Floor is { } devFloor && !_devFloorEntered)
-        {
-            _devFloorEntered = true;
-            StartRun(System.Math.Clamp(devFloor, 1, Floors.Length));
-        }
-        DevScript.Update(this);
-
         if (Controls.Pressed(Controls.Fullscreen))
             SetWindowMode(WindowMode == NeoWindowMode.Windowed ? NeoWindowMode.BorderlessFullscreen : NeoWindowMode.Windowed);
 
@@ -121,10 +110,5 @@ public class FinalProject : NeoGame<FinalProject>
 
         StartScreen.Update();
         EndScreen.Update();
-    }
-
-    protected override void OnDrawUI(SpriteBatch spriteBatch, GameTime gameTime)
-    {
-        DevScript.Draw(this);
     }
 }

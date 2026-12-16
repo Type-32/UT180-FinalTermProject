@@ -124,7 +124,7 @@ public class HandComponent : NeoComponent
         if (_canvas is null) return;
         
         float dt = (float) gameTime.ElapsedGameTime.TotalSeconds;
-        Hovered = DevScript.Hover ?? (DevScript.Active ? null : CardAt(Input.MousePosition));
+        Hovered = CardAt(Input.MousePosition);
         int? focus = Hovered ?? Turn.Selected;
 
         for (int i = 0; i < _cards.Count; i++)
