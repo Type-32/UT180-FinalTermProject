@@ -487,5 +487,5 @@ $RECYCLE.BIN/
 Content/Fonts/**/*.ttf
 !Content/Fonts/**/*-latin.ttf
 
-.aseprite
-.ase
+*.aseprite
+*.ase
